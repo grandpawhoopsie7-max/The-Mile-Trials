@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using TMPro;
 
@@ -10,6 +11,24 @@ public class Player : MonoBehaviour
     [Header("Movement")]
     public float jumpForce = 8f;
     public float gravity = 9.81f * 2f;
+
+    [Header("Jump Keys")]
+    public KeyCode jumpKey1 = KeyCode.W;
+    public KeyCode jumpKey2 = KeyCode.UpArrow;
+    public KeyCode jumpKey3 = KeyCode.Space;
+
+    [Header("Slide")]
+    public KeyCode slideKey1 = KeyCode.S;
+    public KeyCode slideKey2 = KeyCode.DownArrow;
+    [Min(0.1f)] public float slideHeight = 1f;
+    [Min(0.1f)] public float slideDuration = 0.8f;
+    [Min(0f)] public float slideCooldownDuration = 1f;
+
+    private float standingHeight;
+    private Vector3 standingCenter;
+    private float slideTimer;
+    private float slideCooldownTimer;
+    private bool isSliding;
 
     [Header("Stamina")]
     [Min(0f)] public float maxStamina = 100f;
@@ -50,6 +69,8 @@ public class Player : MonoBehaviour
     private void Awake()
     {
         character = GetComponent<CharacterController>();
+        standingHeight = character.height;
+        standingCenter = character.center;
         currentStamina = maxStamina;
     }
 
@@ -59,12 +80,20 @@ public class Player : MonoBehaviour
         isTripping = false;
         emergencyQTEActive = false;
 
+        SetSliding(false);
+        slideTimer = 0f;
+        slideCooldownTimer = 0f;
+
         UpdateEmergencyPrompt();
         UpdateEmergencyChargeMarker();
     }
 
     private void OnDisable()
     {
+        SetSliding(false);
+        slideTimer = 0f;
+        slideCooldownTimer = 0f;
+
         if (emergencyPromptPanel != null)
             emergencyPromptPanel.SetActive(false);
         else if (emergencyPromptText != null)
@@ -78,6 +107,10 @@ public class Player : MonoBehaviour
         emergencyQTEActive = false;
         emergencyChargeAvailable = true;
 
+        SetSliding(false);
+        slideTimer = 0f;
+        slideCooldownTimer = 0f;
+
         UpdateEmergencyPrompt();
 
         if (GameManager.Instance != null)
@@ -87,6 +120,7 @@ public class Player : MonoBehaviour
                 maxStamina
             );
         }
+
         UpdateEmergencyChargeMarker();
     }
 
@@ -100,6 +134,15 @@ public class Player : MonoBehaviour
             return;
         }
 
+        // Count down the cooldown between slides.
+        if (slideCooldownTimer > 0f)
+        {
+            slideCooldownTimer = Mathf.Max(
+                0f,
+                slideCooldownTimer - Time.deltaTime
+            );
+        }
+
         UpdateEmergencyPrompt();
 
         // Activate Emergency Recovery when stamina is low enough.
@@ -108,7 +151,6 @@ public class Player : MonoBehaviour
             Input.GetKeyDown(emergencyRecoveryKey))
         {
             BeginEmergencyRecovery();
-          
             return;
         }
 
@@ -129,12 +171,45 @@ public class Player : MonoBehaviour
         {
             direction = Vector3.down;
 
-            if (Input.GetButtonDown("Jump") &&
+            // Continue the current slide until its timer expires.
+            if (isSliding)
+            {
+                slideTimer -= Time.deltaTime;
+
+                if (slideTimer <= 0f)
+                    EndSlide();
+            }
+            else
+            {
+                // Start only on a new key press, and only after cooldown.
+                bool slidePressed =
+                    Input.GetKeyDown(slideKey1) ||
+                    Input.GetKeyDown(slideKey2);
+
+                if (slidePressed && slideCooldownTimer <= 0f)
+                {
+                    SetSliding(true);
+                    slideTimer = slideDuration;
+                }
+            }
+
+            bool jumpPressed =
+                Input.GetKeyDown(jumpKey1) ||
+                Input.GetKeyDown(jumpKey2) ||
+                Input.GetKeyDown(jumpKey3);
+
+            if (!isSliding && jumpPressed &&
                 currentStamina >= jumpStaminaCost)
             {
                 currentStamina -= jumpStaminaCost;
                 direction = Vector3.up * jumpForce;
             }
+        }
+        else
+        {
+            // A slide ends if Ester leaves the ground.
+            if (isSliding)
+                EndSlide();
         }
 
         character.Move(direction * Time.deltaTime);
@@ -143,10 +218,49 @@ public class Player : MonoBehaviour
         UpdateEmergencyPrompt();
     }
 
+    private void EndSlide()
+    {
+        SetSliding(false);
+        slideTimer = 0f;
+        slideCooldownTimer = slideCooldownDuration;
+    }
+
+    private void SetSliding(bool shouldSlide)
+    {
+        if (character == null || isSliding == shouldSlide)
+            return;
+
+        isSliding = shouldSlide;
+
+        if (isSliding)
+        {
+            float newHeight = Mathf.Clamp(
+                slideHeight,
+                0.1f,
+                standingHeight
+            );
+
+            character.height = newHeight;
+
+            // Keep the bottom of the CharacterController in the same place.
+            character.center = standingCenter +
+                Vector3.up * ((newHeight - standingHeight) / 2f);
+        }
+        else
+        {
+            character.height = standingHeight;
+            character.center = standingCenter;
+        }
+    }
+
     private void BeginTrip(bool exhaustion)
     {
         if (isTripping)
             return;
+
+        SetSliding(false);
+        slideTimer = 0f;
+        slideCooldownTimer = 0f;
 
         isTripping = true;
         direction = Vector3.zero;
@@ -171,6 +285,10 @@ public class Player : MonoBehaviour
     {
         if (!emergencyChargeAvailable || breakFreeQTE == null)
             return;
+
+        SetSliding(false);
+        slideTimer = 0f;
+        slideCooldownTimer = 0f;
 
         // Consume the charge when the challenge begins.
         emergencyChargeAvailable = false;
@@ -208,7 +326,6 @@ public class Player : MonoBehaviour
         UpdateEmergencyChargeMarker();
 
         Debug.Log("Emergency Recovery recharged!");
-
     }
 
     private void UpdateEmergencyPrompt()
@@ -233,6 +350,10 @@ public class Player : MonoBehaviour
 
     public void RecoverFromTrip(float staminaRestore)
     {
+        SetSliding(false);
+        slideTimer = 0f;
+        slideCooldownTimer = 0f;
+
         currentStamina = Mathf.Clamp(
             currentStamina + staminaRestore,
             0f,
@@ -293,6 +414,7 @@ public class Player : MonoBehaviour
                 GameManager.Instance.GameOver();
         }
     }
+
     private void UpdateEmergencyChargeMarker()
     {
         if (emergencyChargeMarker == null)
