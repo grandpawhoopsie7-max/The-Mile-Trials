@@ -40,7 +40,7 @@ public class TutorialController : MonoBehaviour
 
         "When your stamina reaches 25% or lower, " +
         "you can use Emergency Recovery.\n\n" +
-        "Press E to begin the recovery challenge.\n\n" +
+        "Press E to begin the recovery challenge, a QTE. Spam space!\n\n" +
         "You only get one charge per mile, " +
         "but you can earn another through special pickups!",
 
