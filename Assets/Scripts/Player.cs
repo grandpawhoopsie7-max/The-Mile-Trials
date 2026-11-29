@@ -241,10 +241,9 @@ public class Player : MonoBehaviour
             );
 
             character.height = newHeight;
-
-            // Keep the bottom of the CharacterController in the same place.
             character.center = standingCenter +
                 Vector3.up * ((newHeight - standingHeight) / 2f);
+
         }
         else
         {

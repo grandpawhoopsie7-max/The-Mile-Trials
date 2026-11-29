@@ -228,8 +228,8 @@ MonoBehaviour:
   jumpKey3: 32
   slideKey1: 115
   slideKey2: 274
-  slideHeight: 1
-  slideDuration: 0.8
+  slideHeight: 0.5
+  slideDuration: 2
   slideCooldownDuration: 1
   maxStamina: 120
   runningDrainPerSecond: 0.5
@@ -277,7 +277,7 @@ CharacterController:
   m_Enabled: 1
   serializedVersion: 3
   m_Height: 1
-  m_Radius: 0.45833334
+  m_Radius: 0.25
   m_SlopeLimit: 45
   m_StepOffset: 0.3
   m_SkinWidth: 0.08
@@ -1359,7 +1359,7 @@ Transform:
   m_GameObject: {fileID: 213346670}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10, y: 0, z: 0}
+  m_LocalPosition: {x: 25, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1406,15 +1406,29 @@ MonoBehaviour:
   waterBottlePrefab: {fileID: 2779581213329957944, guid: d31c4086c76f9584782e314e14de31f9, type: 3}
   combinedSpawnChance: 0.1
   bottleHeightAboveCactus: 3
+  parrotFlockPrefab: {fileID: 7157943844053664260, guid: 3814f17bb9cde7948a8f9c66fac5aab7, type: 3}
+  parrotFlockSpawnChance: 0.1
+  jumpRockPrefab: {fileID: 5942545601014758941, guid: 73f88db3bf1000540a753ff9953faa5f, type: 3}
+  slideRockPrefab: {fileID: 7198948558014467002, guid: dbd48591457da634a8d467aa356be927, type: 3}
+  cameraShake: {fileID: 519420033}
+  aftershockInitialDelay: 1
+  warningDelay: 0.3
+  aftershockInterval: 1.5
+  jumpRockVerticalOffset: 0
+  slideRockVerticalOffset: 0
+  cameraShakeDuration: 0.4
+  cameraShakeMagnitude: 0.12
   emergencyRecoveryPrefab: {fileID: 4389722410507632240, guid: 99d533bc584fb7e408cbfefa720ddc7d, type: 3}
   emergencyRecoverySpawnChance: 0.04
-  emergencyRecoveryVerticalOffset: 3
+  emergencyRecoveryMinVerticalOffset: 0
+  emergencyRecoveryMaxVerticalOffset: 2
   minSpawnRate: 1
   maxSpawnRate: 1.5
   minimumBottleSpacing: 8
   mile1BottleInterval: 15
   mile2BottleInterval: 20
   mile3BottleInterval: 25
+  minimumHazardSpacing: 2.5
 --- !u!1 &225414015
 GameObject:
   m_ObjectHideFlags: 0
@@ -2525,6 +2539,7 @@ GameObject:
   - component: {fileID: 519420032}
   - component: {fileID: 519420031}
   - component: {fileID: 519420029}
+  - component: {fileID: 519420033}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -2606,6 +2621,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &519420033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a84e047133d48341b6df5df2c229133, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &531146125
 GameObject:
   m_ObjectHideFlags: 0
@@ -7533,28 +7560,28 @@ MonoBehaviour:
   miles:
   - mileName: 'MILE 1: HEAVY FOG'
     durationSeconds: 150
-    startingSpeed: 3.5
-    speedIncreasePerSecond: 0.015
+    startingSpeed: 4.3
+    speedIncreasePerSecond: 0.05
     minSpawnRate: 2
     maxSpawnRate: 3
     jumpForce: 10
     gravity: 12
   - mileName: 'MILE 2: THE JUNGLE'
     durationSeconds: 150
-    startingSpeed: 5
-    speedIncreasePerSecond: 0.04
+    startingSpeed: 6
+    speedIncreasePerSecond: 0.08
     minSpawnRate: 1.3
     maxSpawnRate: 2
-    jumpForce: 8
-    gravity: 19.62
+    jumpForce: 12
+    gravity: 24
   - mileName: 'MILE 3: THE FINAL SPRINT'
     durationSeconds: 150
-    startingSpeed: 8
-    speedIncreasePerSecond: 0.08
+    startingSpeed: 7
+    speedIncreasePerSecond: 0.15
     minSpawnRate: 0.85
     maxSpawnRate: 1.4
-    jumpForce: 10
-    gravity: 24
+    jumpForce: 12
+    gravity: 28
   mileHUD: {fileID: 808728481}
   scoreText: {fileID: 550957954}
   hiscoreText: {fileID: 151625051}

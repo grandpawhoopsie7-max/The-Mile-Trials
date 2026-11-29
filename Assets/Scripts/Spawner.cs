@@ -1,4 +1,5 @@
 
+using System.Collections;
 using UnityEngine;
 
 public class Spawner : MonoBehaviour
@@ -26,13 +27,47 @@ public class Spawner : MonoBehaviour
 
     public float bottleHeightAboveCactus = 1.5f;
 
+    [Header("Mile 2 Parrot Flock")]
+    public GameObject parrotFlockPrefab;
+
+    [Range(0f, 1f)]
+    public float parrotFlockSpawnChance = 0.10f;
+
+    [Header("Mile 3 Aftershock Rocks")]
+    public GameObject jumpRockPrefab;
+    public GameObject slideRockPrefab;
+
+    public CameraShake cameraShake;
+
+    [Min(0f)]
+    public float aftershockInitialDelay = 3f;
+
+    [Min(0f)]
+    public float warningDelay = 0.8f;
+
+    [Min(0.1f)]
+    public float aftershockInterval = 4.5f;
+
+    [Min(0f)]
+    public float jumpRockVerticalOffset = 0f;
+
+    [Min(0f)]
+    public float slideRockVerticalOffset = 0.55f;
+
+    [Min(0f)]
+    public float cameraShakeDuration = 0.4f;
+
+    [Min(0f)]
+    public float cameraShakeMagnitude = 0.12f;
+
     [Header("Rare Emergency Recovery Pickup")]
     public GameObject emergencyRecoveryPrefab;
 
     [Range(0f, 1f)]
     public float emergencyRecoverySpawnChance = 0.01f;
 
-    public float emergencyRecoveryVerticalOffset = 0f;
+    public float emergencyRecoveryMinVerticalOffset = 0f;
+    public float emergencyRecoveryMaxVerticalOffset = 2f;
 
     [Header("Spawn Timing")]
     public float minSpawnRate = 1f;
@@ -45,26 +80,151 @@ public class Spawner : MonoBehaviour
     public float mile2BottleInterval = 25f;
     public float mile3BottleInterval = 30f;
 
+    [Header("Hazard Spacing")]
+    [Min(0f)]
+    public float minimumHazardSpacing = 3f;
+
     private float timeSinceLastBottle;
+    private float timeSinceLastHazard = 999f;
+
+    private Coroutine aftershockRoutine;
+    private bool nextRockIsJumpRock = true;
 
     private void OnEnable()
     {
         timeSinceLastBottle = 0f;
+        timeSinceLastHazard = 999f;
+
+        nextRockIsJumpRock = true;
+
         ScheduleNextSpawn();
     }
 
     private void OnDisable()
     {
         CancelInvoke();
+        StopAllCoroutines();
+
+        aftershockRoutine = null;
     }
 
     private void Update()
     {
         if (GameManager.Instance == null ||
             !GameManager.Instance.IsRunActive)
+        {
             return;
+        }
 
         timeSinceLastBottle += Time.deltaTime;
+        timeSinceLastHazard += Time.deltaTime;
+
+        // Start the aftershock sequence only during Mile 3.
+        if (GameManager.Instance.CurrentMile == 3)
+        {
+            if (aftershockRoutine == null)
+            {
+                aftershockRoutine =
+                    StartCoroutine(AftershockRoutine());
+            }
+        }
+        else if (aftershockRoutine != null)
+        {
+            StopCoroutine(aftershockRoutine);
+            aftershockRoutine = null;
+        }
+    }
+
+    private IEnumerator AftershockRoutine()
+    {
+        if (cameraShake == null)
+        {
+            cameraShake = FindObjectOfType<CameraShake>();
+        }
+
+        yield return new WaitForSeconds(aftershockInitialDelay);
+
+        while (GameManager.Instance != null &&
+               GameManager.Instance.IsRunActive &&
+               GameManager.Instance.CurrentMile == 3)
+        {
+            // Wait until the previous hazard has enough spacing.
+            while (timeSinceLastHazard < minimumHazardSpacing)
+            {
+                yield return null;
+
+                if (GameManager.Instance == null ||
+                    !GameManager.Instance.IsRunActive ||
+                    GameManager.Instance.CurrentMile != 3)
+                {
+                    yield break;
+                }
+            }
+
+            // Warn the player before the rock arrives.
+            if (cameraShake != null)
+            {
+                cameraShake.Shake(
+                    cameraShakeDuration,
+                    cameraShakeMagnitude
+                );
+            }
+
+            yield return new WaitForSeconds(warningDelay);
+
+            if (GameManager.Instance == null ||
+                !GameManager.Instance.IsRunActive ||
+                GameManager.Instance.CurrentMile != 3)
+            {
+                yield break;
+            }
+
+            // Do not spawn a rock if another hazard appeared
+            // during the warning.
+            if (timeSinceLastHazard >= minimumHazardSpacing)
+            {
+                SpawnAftershockRock();
+
+                timeSinceLastHazard = 0f;
+            }
+
+            yield return new WaitForSeconds(aftershockInterval);
+        }
+
+        aftershockRoutine = null;
+    }
+
+    private void SpawnAftershockRock()
+    {
+        GameObject selectedPrefab;
+        float verticalOffset;
+
+        if (nextRockIsJumpRock)
+        {
+            selectedPrefab = jumpRockPrefab;
+            verticalOffset = jumpRockVerticalOffset;
+        }
+        else
+        {
+            selectedPrefab = slideRockPrefab;
+            verticalOffset = slideRockVerticalOffset;
+        }
+
+        if (selectedPrefab != null)
+        {
+            Vector3 position =
+                transform.position +
+                Vector3.up * verticalOffset;
+
+            Instantiate(
+                selectedPrefab,
+                position,
+                Quaternion.identity
+            );
+        }
+
+        // Alternate the next rock.
+        nextRockIsJumpRock = !nextRockIsJumpRock;
     }
 
     public void SetSpawnRates(float minimum, float maximum)
@@ -112,12 +272,32 @@ public class Spawner : MonoBehaviour
     {
         if (GameManager.Instance == null ||
             !GameManager.Instance.IsRunActive)
+        {
             return;
+        }
 
         // Guarantee a bottle if enough time has passed.
         if (timeSinceLastBottle >= GetGuaranteedBottleInterval())
         {
             SpawnWaterBottle();
+            ScheduleNextSpawn();
+            return;
+        }
+
+        // Parrot flock: Mile 2 only.
+        if (GameManager.Instance.CurrentMile == 2 &&
+            parrotFlockPrefab != null &&
+            timeSinceLastHazard >= minimumHazardSpacing &&
+            Random.value < parrotFlockSpawnChance)
+        {
+            Instantiate(
+                parrotFlockPrefab,
+                transform.position,
+                Quaternion.identity
+            );
+
+            timeSinceLastHazard = 0f;
+
             ScheduleNextSpawn();
             return;
         }
@@ -134,7 +314,8 @@ public class Spawner : MonoBehaviour
         float roll = Random.value;
 
         // Special event: cactus and water bottle together.
-        if (roll < combinedSpawnChance)
+        if (roll < combinedSpawnChance &&
+            timeSinceLastHazard >= minimumHazardSpacing)
         {
             if (timeSinceLastBottle >= minimumBottleSpacing)
             {
@@ -155,8 +336,13 @@ public class Spawner : MonoBehaviour
 
     private void SpawnEmergencyRecovery()
     {
+        float verticalOffset = Random.Range(
+            emergencyRecoveryMinVerticalOffset,
+            emergencyRecoveryMaxVerticalOffset
+        );
+
         Vector3 position = transform.position +
-            Vector3.up * emergencyRecoveryVerticalOffset;
+            Vector3.up * verticalOffset;
 
         Instantiate(
             emergencyRecoveryPrefab,
@@ -196,6 +382,7 @@ public class Spawner : MonoBehaviour
         );
 
         timeSinceLastBottle = 0f;
+        timeSinceLastHazard = 0f;
     }
 
     private void SpawnWaterBottle()
@@ -231,6 +418,14 @@ public class Spawner : MonoBehaviour
             {
                 if (obj.prefab != null)
                 {
+                    // Keep non-bottle objects separated from hazards.
+                    if (obj.prefab != waterBottlePrefab &&
+                        timeSinceLastHazard < minimumHazardSpacing)
+                    {
+                        return;
+                    }
+
+                    // Prevent bottles from spawning too close together.
                     if (obj.prefab == waterBottlePrefab &&
                         timeSinceLastBottle < minimumBottleSpacing)
                     {
@@ -249,6 +444,10 @@ public class Spawner : MonoBehaviour
                     if (obj.prefab == waterBottlePrefab)
                     {
                         timeSinceLastBottle = 0f;
+                    }
+                    else
+                    {
+                        timeSinceLastHazard = 0f;
                     }
                 }
 
