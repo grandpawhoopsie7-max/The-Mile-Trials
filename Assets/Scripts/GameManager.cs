@@ -1,4 +1,4 @@
-
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -77,6 +77,13 @@ public class GameManager : MonoBehaviour
     [Header("New HUD")]
     [SerializeField] private MileHUD mileHUD;
 
+    [Header("Background Environments")]
+    [SerializeField] private GameObject desertEnvironment;
+    [SerializeField] private GameObject jungleEnvironment;
+
+    [Min(0.1f)]
+    [SerializeField] private float backgroundTransitionDuration = 2f;
+
     [Header("Existing UI")]
     [SerializeField] private TextMeshProUGUI scoreText;
     [SerializeField] private TextMeshProUGUI hiscoreText;
@@ -90,6 +97,9 @@ public class GameManager : MonoBehaviour
     private float mileElapsed;
     private int currentMileIndex;
     private bool runEnded;
+    private bool backgroundInitialized;
+
+    private Coroutine backgroundTransition;
 
     public float gameSpeed { get; private set; }
 
@@ -132,6 +142,14 @@ public class GameManager : MonoBehaviour
 
     public void NewGame()
     {
+        if (backgroundTransition != null)
+        {
+            StopCoroutine(backgroundTransition);
+            backgroundTransition = null;
+        }
+
+        backgroundInitialized = false;
+
         ClearObstacles();
 
         score = 0f;
@@ -185,7 +203,6 @@ public class GameManager : MonoBehaviour
 
         gameSpeed = mile.startingSpeed;
 
-        // Apply this mile's jump physics.
         player.jumpForce = mile.jumpForce;
         player.gravity = mile.gravity;
 
@@ -193,6 +210,100 @@ public class GameManager : MonoBehaviour
             mile.minSpawnRate,
             mile.maxSpawnRate
         );
+
+        ApplyBackgroundForCurrentMile();
+    }
+
+    private void ApplyBackgroundForCurrentMile()
+    {
+        GameObject targetEnvironment =
+            (CurrentMile == 2) ? jungleEnvironment : desertEnvironment;
+
+        GameObject otherEnvironment =
+            (CurrentMile == 2) ? desertEnvironment : jungleEnvironment;
+
+        if (!backgroundInitialized)
+        {
+            SetEnvironmentAlpha(targetEnvironment, 1f);
+
+            if (targetEnvironment != null)
+                targetEnvironment.SetActive(true);
+
+            if (otherEnvironment != null)
+            {
+                SetEnvironmentAlpha(otherEnvironment, 0f);
+                otherEnvironment.SetActive(false);
+            }
+
+            backgroundInitialized = true;
+            return;
+        }
+
+        if (backgroundTransition != null)
+            StopCoroutine(backgroundTransition);
+
+        backgroundTransition = StartCoroutine(
+            CrossfadeEnvironments(otherEnvironment, targetEnvironment)
+        );
+    }
+
+    private IEnumerator CrossfadeEnvironments(
+        GameObject outgoingEnvironment,
+        GameObject incomingEnvironment)
+    {
+        if (incomingEnvironment != null)
+        {
+            incomingEnvironment.SetActive(true);
+            SetEnvironmentAlpha(incomingEnvironment, 0f);
+        }
+
+        if (outgoingEnvironment != null)
+            SetEnvironmentAlpha(outgoingEnvironment, 1f);
+
+        float elapsed = 0f;
+        float duration = Mathf.Max(0.1f, backgroundTransitionDuration);
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+
+            float progress = Mathf.Clamp01(elapsed / duration);
+
+            if (outgoingEnvironment != null)
+                SetEnvironmentAlpha(outgoingEnvironment, 1f - progress);
+
+            if (incomingEnvironment != null)
+                SetEnvironmentAlpha(incomingEnvironment, progress);
+
+            yield return null;
+        }
+
+        if (outgoingEnvironment != null)
+        {
+            SetEnvironmentAlpha(outgoingEnvironment, 0f);
+            outgoingEnvironment.SetActive(false);
+        }
+
+        if (incomingEnvironment != null)
+            SetEnvironmentAlpha(incomingEnvironment, 1f);
+
+        backgroundTransition = null;
+    }
+
+    private void SetEnvironmentAlpha(GameObject environment, float alpha)
+    {
+        if (environment == null)
+            return;
+
+        SpriteRenderer[] renderers =
+            environment.GetComponentsInChildren<SpriteRenderer>(true);
+
+        foreach (SpriteRenderer spriteRenderer in renderers)
+        {
+            Color color = spriteRenderer.color;
+            color.a = alpha;
+            spriteRenderer.color = color;
+        }
     }
 
     private void AdvanceMile()
@@ -209,7 +320,6 @@ public class GameManager : MonoBehaviour
 
         mileElapsed = 0f;
 
-        // Recharge Emergency Recovery at the beginning of each new mile.
         player.RechargeEmergencyRecovery();
 
         ApplyCurrentMile();
@@ -251,20 +361,17 @@ public class GameManager : MonoBehaviour
 
     private void ClearObstacles()
     {
-        // Remove all spawned obstacles.
         foreach (Obstacle obstacle in FindObjectsOfType<Obstacle>())
         {
             Destroy(obstacle.gameObject);
         }
 
-        // Remove all emergency recovery pickups.
         foreach (EmergencyRecoveryPickup pickup in
             FindObjectsOfType<EmergencyRecoveryPickup>())
         {
             Destroy(pickup.gameObject);
         }
 
-        // Remove all spawned water bottles.
         foreach (WaterBottle bottle in FindObjectsOfType<WaterBottle>())
         {
             Destroy(bottle.gameObject);
@@ -311,8 +418,8 @@ public class GameManager : MonoBehaviour
         if (hiscoreText != null)
         {
             hiscoreText.text =
-    "BEST DISTANCE: " +
-    Mathf.FloorToInt(hiscore).ToString("D5");
+                "BEST DISTANCE: " +
+                Mathf.FloorToInt(hiscore).ToString("D5");
         }
     }
 }
