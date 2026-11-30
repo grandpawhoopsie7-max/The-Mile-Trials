@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using TMPro;
 
@@ -6,6 +5,7 @@ using TMPro;
 public class Player : MonoBehaviour
 {
     private CharacterController character;
+    private Animator animator;
     private Vector3 direction;
 
     [Header("Movement")]
@@ -35,6 +35,17 @@ public class Player : MonoBehaviour
     [Min(0f)] public float runningDrainPerSecond = 0.08f;
     [Min(0f)] public float jumpStaminaCost = 6f;
     [Min(0f)] public float waterBottleRestore = 25f;
+
+    [Header("Animation")]
+    [Tooltip("Optional. If empty, the Animator on this GameObject will be used.")]
+    [SerializeField] private Animator animatorOverride;
+
+    [Tooltip("Stamina percentage at or below which Ester uses the low-stamina run.")]
+    [Range(0f, 1f)]
+    [SerializeField] private float lowStaminaAnimationThreshold = 0.25f;
+
+    private bool animationLocked;
+    private string currentAnimationState;
 
     [Header("Break Free QTE")]
     public BreakFreeQTE breakFreeQTE;
@@ -69,6 +80,11 @@ public class Player : MonoBehaviour
     private void Awake()
     {
         character = GetComponent<CharacterController>();
+
+        animator = animatorOverride != null
+            ? animatorOverride
+            : GetComponent<Animator>();
+
         standingHeight = character.height;
         standingCenter = character.center;
         currentStamina = maxStamina;
@@ -79,6 +95,9 @@ public class Player : MonoBehaviour
         direction = Vector3.zero;
         isTripping = false;
         emergencyQTEActive = false;
+
+        animationLocked = false;
+        currentAnimationState = "";
 
         SetSliding(false);
         slideTimer = 0f;
@@ -107,6 +126,9 @@ public class Player : MonoBehaviour
         emergencyQTEActive = false;
         emergencyChargeAvailable = true;
 
+        animationLocked = false;
+        currentAnimationState = "";
+
         SetSliding(false);
         slideTimer = 0f;
         slideCooldownTimer = 0f;
@@ -129,7 +151,7 @@ public class Player : MonoBehaviour
         GameManager manager = GameManager.Instance;
 
         if (manager == null || !manager.IsRunActive ||
-            isTripping || emergencyQTEActive)
+            isTripping || emergencyQTEActive || animationLocked)
         {
             return;
         }
@@ -214,8 +236,52 @@ public class Player : MonoBehaviour
 
         character.Move(direction * Time.deltaTime);
 
+        UpdateMovementAnimation();
+
         manager.UpdateStaminaHud(currentStamina, maxStamina);
         UpdateEmergencyPrompt();
+    }
+
+    private void UpdateMovementAnimation()
+    {
+        if (animator == null || animationLocked)
+            return;
+
+        if (!character.isGrounded)
+        {
+            PlayAnimation("Ester_Jump");
+            return;
+        }
+
+        bool lowStamina =
+            maxStamina > 0f &&
+            currentStamina <= maxStamina * lowStaminaAnimationThreshold;
+
+        if (lowStamina)
+            PlayAnimation("Ester_LowStaminaRun");
+        else
+            PlayAnimation("Ester_Run");
+    }
+
+    private void PlayAnimation(string stateName)
+    {
+        if (animator == null || currentAnimationState == stateName)
+            return;
+
+        animator.Play(stateName, 0, 0f);
+        currentAnimationState = stateName;
+    }
+
+    public void PlayCelebration()
+    {
+        animationLocked = true;
+        PlayAnimation("Ester_Celebration");
+    }
+
+    public void PlayLoss()
+    {
+        animationLocked = true;
+        PlayAnimation("Ester_Loss");
     }
 
     private void EndSlide()
@@ -243,7 +309,6 @@ public class Player : MonoBehaviour
             character.height = newHeight;
             character.center = standingCenter +
                 Vector3.up * ((newHeight - standingHeight) / 2f);
-
         }
         else
         {
@@ -422,5 +487,10 @@ public class Player : MonoBehaviour
         emergencyChargeMarker.color = emergencyChargeAvailable
             ? Color.white
             : Color.gray;
+    }
+    public void ResetAnimationForRun()
+    {
+        animationLocked = false;
+        currentAnimationState = "";
     }
 }

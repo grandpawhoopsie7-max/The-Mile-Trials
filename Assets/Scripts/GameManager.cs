@@ -84,6 +84,16 @@ public class GameManager : MonoBehaviour
     [Min(0.1f)]
     [SerializeField] private float backgroundTransitionDuration = 2f;
 
+    [Header("Finish Line")]
+    [SerializeField] private GameObject finishLinePrefab;
+    [SerializeField] private Transform finishLineSpawnPoint;
+
+    [Min(0f)]
+    [SerializeField] private float celebrationDuration = 1f;
+
+    [Min(0f)]
+    [SerializeField] private float lossAnimationDuration = 1f;
+
     [Header("Existing UI")]
     [SerializeField] private TextMeshProUGUI scoreText;
     [SerializeField] private TextMeshProUGUI hiscoreText;
@@ -96,10 +106,16 @@ public class GameManager : MonoBehaviour
     private float score;
     private float mileElapsed;
     private int currentMileIndex;
+
     private bool runEnded;
     private bool backgroundInitialized;
+    private bool finishLineSpawned;
+    private bool endSequenceStarted;
 
+    private GameObject activeFinishLine;
     private Coroutine backgroundTransition;
+    private Coroutine finishLineSequence;
+    private Coroutine endRunSequence;
 
     public float gameSpeed { get; private set; }
 
@@ -148,6 +164,24 @@ public class GameManager : MonoBehaviour
             backgroundTransition = null;
         }
 
+        if (finishLineSequence != null)
+        {
+            StopCoroutine(finishLineSequence);
+            finishLineSequence = null;
+        }
+
+        if (endRunSequence != null)
+        {
+            StopCoroutine(endRunSequence);
+            endRunSequence = null;
+        }
+
+        if (activeFinishLine != null)
+            Destroy(activeFinishLine);
+
+        activeFinishLine = null;
+        finishLineSpawned = false;
+        endSequenceStarted = false;
         backgroundInitialized = false;
 
         ClearObstacles();
@@ -158,16 +192,26 @@ public class GameManager : MonoBehaviour
         runEnded = false;
         enabled = true;
 
-        player.gameObject.SetActive(true);
-        spawner.gameObject.SetActive(true);
+        if (player != null)
+            player.gameObject.SetActive(true);
+
+        if (spawner != null)
+        {
+            spawner.gameObject.SetActive(true);
+            spawner.enabled = true;
+        }
 
         if (scoreText != null)
             scoreText.gameObject.SetActive(false);
 
-        gameOverText.gameObject.SetActive(false);
-        retryButton.gameObject.SetActive(false);
+        if (gameOverText != null)
+            gameOverText.gameObject.SetActive(false);
 
-        player.ResetStamina();
+        if (retryButton != null)
+            retryButton.gameObject.SetActive(false);
+
+        if (player != null)
+            player.ResetStamina();
 
         ApplyCurrentMile();
         UpdateHiscore();
@@ -176,7 +220,7 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        if (runEnded)
+        if (runEnded || finishLineSpawned)
             return;
 
         MileSettings mile = miles[currentMileIndex];
@@ -190,11 +234,66 @@ public class GameManager : MonoBehaviour
 
         if (mileElapsed >= mile.durationSeconds)
         {
-            AdvanceMile();
+            SpawnFinishLine();
             return;
         }
 
         UpdateHud();
+    }
+
+    private void SpawnFinishLine()
+    {
+        if (finishLinePrefab == null || finishLineSpawnPoint == null)
+        {
+            Debug.LogError(
+                "GameManager: Assign the Finish Line Prefab and Spawn Point.",
+                this
+            );
+
+            // Prevent repeated spawn attempts if the Inspector is not configured.
+            finishLineSpawned = true;
+            return;
+        }
+
+        finishLineSpawned = true;
+
+        // Stop creating new hazards while Ester approaches the finish.
+        if (spawner != null)
+            spawner.enabled = false;
+
+        activeFinishLine = Instantiate(
+            finishLinePrefab,
+            finishLineSpawnPoint.position,
+            finishLineSpawnPoint.rotation
+        );
+    }
+
+    public void FinishLineCrossed()
+    {
+        if (!finishLineSpawned || runEnded || endSequenceStarted)
+            return;
+
+        endSequenceStarted = true;
+        finishLineSequence = StartCoroutine(FinishLineSequence());
+    }
+
+    private IEnumerator FinishLineSequence()
+    {
+        if (player != null)
+            player.PlayCelebration();
+
+        // Keep the current mile active while the celebration plays.
+        yield return new WaitForSeconds(celebrationDuration);
+
+        if (activeFinishLine != null)
+            Destroy(activeFinishLine);
+
+        activeFinishLine = null;
+        finishLineSpawned = false;
+        endSequenceStarted = false;
+        finishLineSequence = null;
+
+        AdvanceMile();
     }
 
     private void ApplyCurrentMile()
@@ -203,13 +302,19 @@ public class GameManager : MonoBehaviour
 
         gameSpeed = mile.startingSpeed;
 
-        player.jumpForce = mile.jumpForce;
-        player.gravity = mile.gravity;
+        if (player != null)
+        {
+            player.jumpForce = mile.jumpForce;
+            player.gravity = mile.gravity;
+        }
 
-        spawner.SetSpawnRates(
-            mile.minSpawnRate,
-            mile.maxSpawnRate
-        );
+        if (spawner != null)
+        {
+            spawner.SetSpawnRates(
+                mile.minSpawnRate,
+                mile.maxSpawnRate
+            );
+        }
 
         ApplyBackgroundForCurrentMile();
     }
@@ -320,7 +425,14 @@ public class GameManager : MonoBehaviour
 
         mileElapsed = 0f;
 
-        player.RechargeEmergencyRecovery();
+        if (player != null)
+        {
+            player.RechargeEmergencyRecovery();
+            player.ResetAnimationForRun();
+        }
+
+        if (spawner != null)
+            spawner.enabled = true;
 
         ApplyCurrentMile();
         UpdateHud();
@@ -331,10 +443,7 @@ public class GameManager : MonoBehaviour
         if (mileHUD == null)
             return;
 
-        mileHUD.SetLevel(
-            miles[currentMileIndex].mileName
-        );
-
+        mileHUD.SetLevel(miles[currentMileIndex].mileName);
         mileHUD.SetTimer(MileTimeRemaining);
 
         if (player != null)
@@ -380,34 +489,65 @@ public class GameManager : MonoBehaviour
 
     public void GameOver()
     {
-        EndRun("RUN OVER");
+        if (runEnded)
+            return;
+
+        runEnded = true;
+        gameSpeed = 0f;
+
+        if (endRunSequence != null)
+            StopCoroutine(endRunSequence);
+
+        endRunSequence = StartCoroutine(EndRunSequence("RUN OVER", true));
     }
 
     private void CompleteRun()
     {
-        EndRun("THE MILE TRIALS\nCOMPLETE!");
-    }
+        if (runEnded)
+            return;
 
-    private void EndRun(string message)
-    {
         runEnded = true;
         gameSpeed = 0f;
 
-        player.gameObject.SetActive(false);
-        spawner.gameObject.SetActive(false);
+        if (endRunSequence != null)
+            StopCoroutine(endRunSequence);
 
-        gameOverText.text = message;
-        gameOverText.gameObject.SetActive(true);
+        endRunSequence = StartCoroutine(
+            EndRunSequence("THE MILE TRIALS\nCOMPLETE!", false)
+        );
+    }
 
-        retryButton.gameObject.SetActive(true);
+    private IEnumerator EndRunSequence(string message, bool playLossAnimation)
+    {
+        if (spawner != null)
+            spawner.gameObject.SetActive(false);
+
+        if (playLossAnimation && player != null)
+        {
+            player.PlayLoss();
+            yield return new WaitForSeconds(lossAnimationDuration);
+        }
+
+        if (player != null)
+            player.gameObject.SetActive(false);
+
+        if (gameOverText != null)
+        {
+            gameOverText.text = message;
+            gameOverText.gameObject.SetActive(true);
+        }
+
+        if (retryButton != null)
+            retryButton.gameObject.SetActive(true);
 
         UpdateHiscore();
+
+        endRunSequence = null;
     }
 
     private void UpdateHiscore()
     {
-        float hiscore =
-            PlayerPrefs.GetFloat("hiscore", 0f);
+        float hiscore = PlayerPrefs.GetFloat("hiscore", 0f);
 
         if (score > hiscore)
         {
