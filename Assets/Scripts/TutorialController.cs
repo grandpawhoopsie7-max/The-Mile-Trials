@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -27,25 +26,26 @@ public class TutorialController : MonoBehaviour
 
     private readonly string[] pageContents =
     {
-        "Ester is running three challenging miles.\n\n" +
+        "Ester must run three challenging miles.\n\n" +
         "Each mile brings new obstacles and greater challenges.\n\n" +
-        "Your goal is to make it to the finish!",
+        "Reach the finish line to complete each mile. Make it through all three to finish the trial!",
 
-        "Press SPACE to jump over obstacles.\n\n" +
-        "Time your jumps carefully. Hitting an obstacle will end your run!",
+        "Press W, UP ARROW, or SPACE to jump.\n\n" +
+        "Press S or DOWN ARROW to slide under birds swarms and birds carrying rocks.\n\n" +
+        "Time your movements carefully. Hitting any obstacle ends your run. Slide under those hazards instead of jumping over them!",
 
         "Running and jumping consume stamina.\n\n" +
         "Collect WATER BOTTLES to restore stamina.\n\n" +
-        "Keep an eye on your stamina bar!",
+        "Keep an eye on your stamina bar and manage it carefully as you run.\n\n" +
+        "If your stamina reaches zero, Ester will fall and a Break Free challenge begins.",
 
-        "When your stamina reaches 25% or lower, " +
-        "you can use Emergency Recovery.\n\n" +
-        "Press E to begin the recovery challenge, a QTE. Spam space!\n\n" +
-        "You only get one charge per mile, " +
-        "but you can earn another through special pickups!",
+        "When your stamina reaches 25% or lower, press E to begin Emergency Recovery.\n\n" +
+        "This is a quick-time challenge: press SPACE repeatedly to recover.\n\n" +
+        "You can hold up to 1 charge in Mile 1, 2 in Mile 2, and 3 in Mile 3. Special pickups can give you additional charges. Unused charges carry over between miles.",
 
-        "If Ester trips, a Break Free challenge begins.\n\n" +
-        "Mash SPACE to get back up before time runs out.\n\n" +
+        "If Ester runs out of stamina, a Break Free challenge begins.\n\n" +
+        "Press SPACE repeatedly to get back up before time runs out.\n\n" +
+        "Failing the challenge ends your run.\n\n" +
         "Good luck. Make every mile count!"
     };
 

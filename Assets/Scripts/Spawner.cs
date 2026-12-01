@@ -1,4 +1,3 @@
-
 using System.Collections;
 using UnityEngine;
 
@@ -26,6 +25,9 @@ public class Spawner : MonoBehaviour
     public float combinedSpawnChance = 0.10f;
 
     public float bottleHeightAboveCactus = 1.5f;
+
+    [Header("Mile 2 Cactus Replacement Prefabs")]
+    public GameObject[] mile2RockPrefabs;
 
     [Header("Mile 2 Parrot Flock")]
     public GameObject parrotFlockPrefab;
@@ -366,11 +368,7 @@ public class Spawner : MonoBehaviour
 
         Vector3 cactusPosition = transform.position;
 
-        Instantiate(
-            cactusPrefab,
-            cactusPosition,
-            Quaternion.identity
-        );
+        SpawnCactusOrMile2Replacement(cactusPosition);
 
         Vector3 bottlePosition = cactusPosition +
             Vector3.up * bottleHeightAboveCactus;
@@ -435,11 +433,18 @@ public class Spawner : MonoBehaviour
                     Vector3 position = transform.position +
                         Vector3.up * obj.verticalOffset;
 
-                    Instantiate(
-                        obj.prefab,
-                        position,
-                        Quaternion.identity
-                    );
+                    if (obj.prefab == cactusPrefab)
+                    {
+                        SpawnCactusOrMile2Replacement(position);
+                    }
+                    else
+                    {
+                        Instantiate(
+                            obj.prefab,
+                            position,
+                            Quaternion.identity
+                        );
+                    }
 
                     if (obj.prefab == waterBottlePrefab)
                     {
@@ -455,6 +460,40 @@ public class Spawner : MonoBehaviour
             }
 
             roll -= obj.spawnChance;
+        }
+    }
+
+    private void SpawnCactusOrMile2Replacement(Vector3 position)
+    {
+        GameObject prefabToSpawn = cactusPrefab;
+
+        if (GameManager.Instance != null &&
+            GameManager.Instance.CurrentMile == 2 &&
+            mile2RockPrefabs != null &&
+            mile2RockPrefabs.Length > 0)
+        {
+            // Try to select a non-null replacement prefab.
+            for (int attempt = 0; attempt < mile2RockPrefabs.Length; attempt++)
+            {
+                GameObject candidate = mile2RockPrefabs[
+                    Random.Range(0, mile2RockPrefabs.Length)
+                ];
+
+                if (candidate != null)
+                {
+                    prefabToSpawn = candidate;
+                    break;
+                }
+            }
+        }
+
+        if (prefabToSpawn != null)
+        {
+            Instantiate(
+                prefabToSpawn,
+                position,
+                Quaternion.identity
+            );
         }
     }
 }

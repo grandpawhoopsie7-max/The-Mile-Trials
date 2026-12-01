@@ -190,4 +190,23 @@ public class BreakFreeQTE : MonoBehaviour
             Time.timeScale = 1f;
         }
     }
+    public void CancelAndReset()
+    {
+        qteRunning = false;
+        currentPresses = 0;
+        activeRequiredPresses = 0;
+        timeRemaining = 0f;
+        causedByExhaustion = false;
+        isEmergencyQTE = false;
+
+        Time.timeScale = 1f;
+
+        if (progressSlider != null)
+            progressSlider.value = 0;
+
+        if (instructionsText != null)
+            instructionsText.gameObject.SetActive(false);
+
+        gameObject.SetActive(false);
+    }
 }

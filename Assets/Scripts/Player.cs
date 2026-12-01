@@ -572,4 +572,45 @@ public class Player : MonoBehaviour
                 emergencyCharges + "/" + emergencyChargeCapacity;
         }
     }
+    // Called when retrying the current mile.
+    // Starts with full stamina, the mile's charge capacity, and exactly 1 charge.
+    public void ResetForMileRetry(int chargeCapacity)
+    {
+        if (breakFreeQTE != null)
+            breakFreeQTE.CancelAndReset();
+
+        currentStamina = maxStamina;
+        emergencyChargeCapacity = Mathf.Max(1, chargeCapacity);
+        emergencyCharges = 1;
+
+        direction = Vector3.zero;
+        isTripping = false;
+        emergencyQTEActive = false;
+
+        animationLocked = false;
+        isCelebrating = false;
+        currentAnimationState = "";
+
+        SetSliding(false);
+        slideTimer = 0f;
+        slideCooldownTimer = 0f;
+
+        // Reset the CharacterController's internal movement state.
+        if (character != null)
+        {
+            character.enabled = false;
+            character.enabled = true;
+        }
+
+        UpdateEmergencyPrompt();
+        UpdateEmergencyChargeMarker();
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.UpdateStaminaHud(
+                currentStamina,
+                maxStamina
+            );
+        }
+    }
 }

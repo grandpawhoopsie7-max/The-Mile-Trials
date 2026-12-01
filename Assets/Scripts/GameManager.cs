@@ -1,3 +1,4 @@
+
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -112,7 +113,11 @@ public class GameManager : MonoBehaviour
     private bool finishLineSpawned;
     private bool endSequenceStarted;
 
+    // Prevents Mile 1 from starting before the opening cutscenes finish.
+    private bool waitingForOpeningCutscenes;
+
     private GameObject activeFinishLine;
+
     private Coroutine backgroundTransition;
     private Coroutine finishLineSequence;
     private Coroutine endRunSequence;
@@ -126,7 +131,8 @@ public class GameManager : MonoBehaviour
     public float MileTimeRemaining =>
         miles[currentMileIndex].durationSeconds - mileElapsed;
 
-    public bool IsRunActive => !runEnded && enabled;
+    public bool IsRunActive =>
+        !runEnded && enabled && !waitingForOpeningCutscenes;
 
     private void Awake()
     {
@@ -154,35 +160,43 @@ public class GameManager : MonoBehaviour
             mileHUD = FindObjectOfType<MileHUD>();
 
         NewGame();
+
+        // Start the opening cutscenes before Mile 1 begins.
+        waitingForOpeningCutscenes = true;
+
+        if (CutsceneManager.Instance != null)
+        {
+            CutsceneManager.Instance.PlayBeforeMile1(() =>
+            {
+                waitingForOpeningCutscenes = false;
+                UpdateHud();
+            });
+        }
+        else
+        {
+            waitingForOpeningCutscenes = false;
+
+            Debug.LogWarning(
+                "GameManager: No CutsceneManager found. " +
+                "Starting Mile 1 without opening cutscenes.",
+                this
+            );
+        }
     }
 
     public void NewGame()
     {
-        if (backgroundTransition != null)
-        {
-            StopCoroutine(backgroundTransition);
-            backgroundTransition = null;
-        }
-
-        if (finishLineSequence != null)
-        {
-            StopCoroutine(finishLineSequence);
-            finishLineSequence = null;
-        }
-
-        if (endRunSequence != null)
-        {
-            StopCoroutine(endRunSequence);
-            endRunSequence = null;
-        }
+        StopAllGameSequences();
 
         if (activeFinishLine != null)
             Destroy(activeFinishLine);
 
         activeFinishLine = null;
+
         finishLineSpawned = false;
         endSequenceStarted = false;
         backgroundInitialized = false;
+        waitingForOpeningCutscenes = false;
 
         ClearObstacles();
 
@@ -214,12 +228,41 @@ public class GameManager : MonoBehaviour
             player.ResetStamina();
 
         ApplyCurrentMile();
+
         UpdateHiscore();
         UpdateHud();
     }
 
+    private void StopAllGameSequences()
+    {
+        if (backgroundTransition != null)
+        {
+            StopCoroutine(backgroundTransition);
+            backgroundTransition = null;
+        }
+
+        if (finishLineSequence != null)
+        {
+            StopCoroutine(finishLineSequence);
+            finishLineSequence = null;
+        }
+
+        if (endRunSequence != null)
+        {
+            StopCoroutine(endRunSequence);
+            endRunSequence = null;
+        }
+    }
+
     private void Update()
     {
+        if (waitingForOpeningCutscenes)
+            return;
+
+        if (CutsceneManager.Instance != null &&
+            CutsceneManager.Instance.IsPlaying)
+            return;
+
         if (runEnded || finishLineSpawned)
             return;
 
@@ -274,7 +317,9 @@ public class GameManager : MonoBehaviour
             return;
 
         endSequenceStarted = true;
-        finishLineSequence = StartCoroutine(FinishLineSequence());
+
+        finishLineSequence =
+            StartCoroutine(FinishLineSequence());
     }
 
     private IEnumerator FinishLineSequence()
@@ -307,7 +352,6 @@ public class GameManager : MonoBehaviour
             player.gravity = mile.gravity;
 
             // Capacity is 1 in Mile 1, 2 in Mile 2, and 3 in Mile 3.
-            // This preserves charges already collected.
             player.SetEmergencyChargeCapacity(CurrentMile);
         }
 
@@ -325,10 +369,10 @@ public class GameManager : MonoBehaviour
     private void ApplyBackgroundForCurrentMile()
     {
         GameObject targetEnvironment =
-            (CurrentMile == 2) ? jungleEnvironment : desertEnvironment;
+            CurrentMile == 2 ? jungleEnvironment : desertEnvironment;
 
         GameObject otherEnvironment =
-            (CurrentMile == 2) ? desertEnvironment : jungleEnvironment;
+            CurrentMile == 2 ? desertEnvironment : jungleEnvironment;
 
         if (!backgroundInitialized)
         {
@@ -351,7 +395,10 @@ public class GameManager : MonoBehaviour
             StopCoroutine(backgroundTransition);
 
         backgroundTransition = StartCoroutine(
-            CrossfadeEnvironments(otherEnvironment, targetEnvironment)
+            CrossfadeEnvironments(
+                otherEnvironment,
+                targetEnvironment
+            )
         );
     }
 
@@ -369,19 +416,27 @@ public class GameManager : MonoBehaviour
             SetEnvironmentAlpha(outgoingEnvironment, 1f);
 
         float elapsed = 0f;
-        float duration = Mathf.Max(0.1f, backgroundTransitionDuration);
+        float duration =
+            Mathf.Max(0.1f, backgroundTransitionDuration);
 
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
 
-            float progress = Mathf.Clamp01(elapsed / duration);
+            float progress =
+                Mathf.Clamp01(elapsed / duration);
 
             if (outgoingEnvironment != null)
-                SetEnvironmentAlpha(outgoingEnvironment, 1f - progress);
+                SetEnvironmentAlpha(
+                    outgoingEnvironment,
+                    1f - progress
+                );
 
             if (incomingEnvironment != null)
-                SetEnvironmentAlpha(incomingEnvironment, progress);
+                SetEnvironmentAlpha(
+                    incomingEnvironment,
+                    progress
+                );
 
             yield return null;
         }
@@ -398,7 +453,9 @@ public class GameManager : MonoBehaviour
         backgroundTransition = null;
     }
 
-    private void SetEnvironmentAlpha(GameObject environment, float alpha)
+    private void SetEnvironmentAlpha(
+        GameObject environment,
+        float alpha)
     {
         if (environment == null)
             return;
@@ -430,7 +487,6 @@ public class GameManager : MonoBehaviour
 
         if (player != null)
         {
-            // Restore stamina for the new mile without resetting stored charges.
             player.ResetStaminaForNewMile();
             player.ResetAnimationForRun();
         }
@@ -502,7 +558,8 @@ public class GameManager : MonoBehaviour
         if (endRunSequence != null)
             StopCoroutine(endRunSequence);
 
-        endRunSequence = StartCoroutine(EndRunSequence("RUN OVER", true));
+        endRunSequence =
+            StartCoroutine(EndRunSequence("RUN OVER", true));
     }
 
     private void CompleteRun()
@@ -517,11 +574,16 @@ public class GameManager : MonoBehaviour
             StopCoroutine(endRunSequence);
 
         endRunSequence = StartCoroutine(
-            EndRunSequence("THE MILE TRIALS\nCOMPLETE!", false)
+            EndRunSequence(
+                "THE MILE TRIALS\nCOMPLETE!",
+                false
+            )
         );
     }
 
-    private IEnumerator EndRunSequence(string message, bool playLossAnimation)
+    private IEnumerator EndRunSequence(
+        string message,
+        bool playLossAnimation)
     {
         if (spawner != null)
             spawner.gameObject.SetActive(false);
@@ -551,7 +613,8 @@ public class GameManager : MonoBehaviour
 
     private void UpdateHiscore()
     {
-        float hiscore = PlayerPrefs.GetFloat("hiscore", 0f);
+        float hiscore =
+            PlayerPrefs.GetFloat("hiscore", 0f);
 
         if (score > hiscore)
         {
@@ -565,5 +628,47 @@ public class GameManager : MonoBehaviour
                 "BEST DISTANCE: " +
                 Mathf.FloorToInt(hiscore).ToString("D5");
         }
+    }
+
+    public void RetryCurrentMile()
+    {
+        StopAllGameSequences();
+
+        Time.timeScale = 1f;
+
+        if (activeFinishLine != null)
+            Destroy(activeFinishLine);
+
+        activeFinishLine = null;
+
+        finishLineSpawned = false;
+        endSequenceStarted = false;
+        runEnded = false;
+        waitingForOpeningCutscenes = false;
+        mileElapsed = 0f;
+
+        ClearObstacles();
+
+        if (player != null)
+        {
+            player.gameObject.SetActive(true);
+            player.ResetForMileRetry(CurrentMile);
+            player.ResetAnimationForRun();
+        }
+
+        if (spawner != null)
+        {
+            spawner.gameObject.SetActive(true);
+            spawner.enabled = true;
+        }
+
+        if (gameOverText != null)
+            gameOverText.gameObject.SetActive(false);
+
+        if (retryButton != null)
+            retryButton.gameObject.SetActive(false);
+
+        ApplyCurrentMile();
+        UpdateHud();
     }
 }
