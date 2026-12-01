@@ -250,16 +250,16 @@ public class GameManager : MonoBehaviour
                 this
             );
 
-            // Prevent repeated spawn attempts if the Inspector is not configured.
             finishLineSpawned = true;
             return;
         }
 
         finishLineSpawned = true;
 
-        // Stop creating new hazards while Ester approaches the finish.
         if (spawner != null)
             spawner.enabled = false;
+
+        ClearObstacles();
 
         activeFinishLine = Instantiate(
             finishLinePrefab,
@@ -282,7 +282,6 @@ public class GameManager : MonoBehaviour
         if (player != null)
             player.PlayCelebration();
 
-        // Keep the current mile active while the celebration plays.
         yield return new WaitForSeconds(celebrationDuration);
 
         if (activeFinishLine != null)
@@ -306,6 +305,10 @@ public class GameManager : MonoBehaviour
         {
             player.jumpForce = mile.jumpForce;
             player.gravity = mile.gravity;
+
+            // Capacity is 1 in Mile 1, 2 in Mile 2, and 3 in Mile 3.
+            // This preserves charges already collected.
+            player.SetEmergencyChargeCapacity(CurrentMile);
         }
 
         if (spawner != null)
@@ -427,7 +430,8 @@ public class GameManager : MonoBehaviour
 
         if (player != null)
         {
-            player.RechargeEmergencyRecovery();
+            // Restore stamina for the new mile without resetting stored charges.
+            player.ResetStaminaForNewMile();
             player.ResetAnimationForRun();
         }
 
