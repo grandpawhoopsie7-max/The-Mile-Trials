@@ -17,4 +17,16 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Game.unity
     guid: 2cda990e2423bbf4892e6590ba056729
+  - enabled: 1
+    path: Assets/Scenes/Mile1_End_Conversation.unity
+    guid: 9205babfa6008364f8d187b013e8d1a9
+  - enabled: 1
+    path: Assets/Scenes/Mile2_End_Conversation.unity
+    guid: 39faad3fa40382c43a4933bdf6dc73f4
+  - enabled: 1
+    path: Assets/Scenes/Mile3_End_Conversation.unity
+    guid: 64ac06d68838fe143b867ad6a33b4188
+  - enabled: 1
+    path: Assets/Scenes/Credits.unity
+    guid: 04f0da3628d6b424eb88ff2bed62036a
   m_configObjects: {}

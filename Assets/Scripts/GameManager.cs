@@ -2,11 +2,25 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 [DefaultExecutionOrder(-1)]
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
+
+    // Mile to start when the Game scene is loaded next.
+    // Defaults to Mile 1 for a normal new game.
+    private static int pendingStartingMile = 1;
+
+    /// <summary>
+    /// Sets which mile should begin the next time the Game scene loads.
+    /// Mile numbers are 1-based: 1, 2, or 3.
+    /// </summary>
+    public static void SetStartingMileForNextLoad(int mileNumber)
+    {
+        pendingStartingMile = Mathf.Clamp(mileNumber, 1, 3);
+    }
 
     [System.Serializable]
     public class MileSettings
@@ -73,6 +87,11 @@ public class GameManager : MonoBehaviour
             gravity = 19.62f
         }
     };
+
+    [Header("Ending Scene Names")]
+    [SerializeField] private string mile1EndingSceneName = "Mile1_End_Conversation";
+    [SerializeField] private string mile2EndingSceneName = "Mile2_End_Conversation";
+    [SerializeField] private string mile3EndingSceneName = "Mile3_End_Conversation";
 
     [Header("New HUD")]
     [SerializeField] private MileHUD mileHUD;
@@ -174,7 +193,17 @@ public class GameManager : MonoBehaviour
         ClearObstacles();
 
         score = 0f;
-        currentMileIndex = 0;
+
+        // Use the mile requested by the previous scene.
+        // Reset the handoff so a normal new game starts at Mile 1.
+        currentMileIndex = Mathf.Clamp(
+            pendingStartingMile,
+            1,
+            miles.Length
+        ) - 1;
+
+        pendingStartingMile = 1;
+
         mileElapsed = 0f;
         runEnded = false;
         enabled = true;
@@ -307,7 +336,49 @@ public class GameManager : MonoBehaviour
         endSequenceStarted = false;
         finishLineSequence = null;
 
-        AdvanceMile();
+        LoadEndingSceneForCurrentMile();
+    }
+
+    private void LoadEndingSceneForCurrentMile()
+    {
+        string endingSceneName;
+
+        switch (CurrentMile)
+        {
+            case 1:
+                endingSceneName = mile1EndingSceneName;
+                SetStartingMileForNextLoad(2);
+                break;
+
+            case 2:
+                endingSceneName = mile2EndingSceneName;
+                SetStartingMileForNextLoad(3);
+                break;
+
+            case 3:
+                endingSceneName = mile3EndingSceneName;
+                break;
+
+            default:
+                Debug.LogError(
+                    "GameManager: No ending scene configured for Mile " +
+                    CurrentMile,
+                    this
+                );
+                return;
+        }
+
+        if (string.IsNullOrWhiteSpace(endingSceneName))
+        {
+            Debug.LogError(
+                "GameManager: Ending scene name is empty for Mile " +
+                CurrentMile,
+                this
+            );
+            return;
+        }
+
+        SceneManager.LoadScene(endingSceneName);
     }
 
     private void ApplyCurrentMile()

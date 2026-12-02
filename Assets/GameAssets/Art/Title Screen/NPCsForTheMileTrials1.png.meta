@@ -111,8 +111,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 40d63a7c62b5eeb4fa006f16fe698923
-      internalID: 509683950
+      spriteID: 7453cd1c08054d14e92141e81acd473b
+      internalID: 1042138348
       vertices: []
       indices: 
       edges: []
@@ -132,8 +132,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3785924c66d590445aa0232068229eef
-      internalID: -1575250178
+      spriteID: 82b2af5a6b0a4ce45bb190409f283554
+      internalID: -528407666
       vertices: []
       indices: 
       edges: []
@@ -153,8 +153,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9918b9b46f23ab64bb948561b8b4cf34
-      internalID: -276798537
+      spriteID: 82adbbb3979b85548b5116c26a80d7c2
+      internalID: -1573116953
       vertices: []
       indices: 
       edges: []
@@ -170,9 +170,9 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      NPCsForTheMileTrials1_0: 509683950
-      NPCsForTheMileTrials1_1: -1575250178
-      NPCsForTheMileTrials1_2: -276798537
+      NPCsForTheMileTrials1_0: 1042138348
+      NPCsForTheMileTrials1_1: -528407666
+      NPCsForTheMileTrials1_2: -1573116953
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

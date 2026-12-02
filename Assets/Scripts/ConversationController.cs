@@ -53,11 +53,30 @@ public class ConversationController : MonoBehaviour
     [Header("Scene Transition")]
     [SerializeField] private string gameplaySceneName = "Game";
 
+    [Tooltip("Mile to start after this conversation. Opening = 1, Mile 1 ending = 2, Mile 2 ending = 3.")]
+    [SerializeField, Range(1, 3)] private int nextStartingMile = 1;
+
+    [Header("Final Ending")]
+    [Tooltip("Enable this only for Mile3_End_Conversation.")]
+    [SerializeField] private bool isFinalEnding = false;
+
+    [Tooltip("Completion panel shown after the final dialogue. Keep it inactive at scene start.")]
+    [SerializeField] private GameObject completionPanel;
+
+    [Tooltip("Scene name for the Main Menu button.")]
+    [SerializeField] private string mainMenuSceneName = "MainMenu";
+
+    [Tooltip("Scene name for the Credits button.")]
+    [SerializeField] private string creditsSceneName = "Credits";
+
     private int currentLine = 0;
     private bool conversationEnded = false;
 
     private void Start()
     {
+        if (completionPanel != null)
+            completionPanel.SetActive(false);
+
         if (lines.Count == 0)
         {
             Debug.LogWarning("ConversationController has no dialogue lines.");
@@ -159,12 +178,52 @@ public class ConversationController : MonoBehaviour
         if (continuePrompt != null)
             continuePrompt.gameObject.SetActive(false);
 
+        if (isFinalEnding)
+        {
+            if (completionPanel != null)
+            {
+                completionPanel.SetActive(true);
+            }
+            else
+            {
+                Debug.LogError(
+                    "ConversationController: Final ending is enabled, but Completion Panel is not assigned."
+                );
+            }
+
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(gameplaySceneName))
         {
             Debug.LogError("ConversationController: Gameplay scene name is empty.");
             return;
         }
 
+        GameManager.SetStartingMileForNextLoad(nextStartingMile);
         SceneManager.LoadScene(gameplaySceneName);
+    }
+
+    public void ReturnToMainMenu()
+    {
+        LoadSceneIfNameIsValid(mainMenuSceneName, "Main Menu");
+    }
+
+    public void OpenCredits()
+    {
+        LoadSceneIfNameIsValid(creditsSceneName, "Credits");
+    }
+
+    private void LoadSceneIfNameIsValid(string sceneName, string buttonLabel)
+    {
+        if (string.IsNullOrWhiteSpace(sceneName))
+        {
+            Debug.LogError(
+                "ConversationController: " + buttonLabel + " scene name is empty."
+            );
+            return;
+        }
+
+        SceneManager.LoadScene(sceneName);
     }
 }

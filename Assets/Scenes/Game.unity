@@ -7745,7 +7745,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   miles:
   - mileName: 'MILE 1: HEAVY FOG'
-    durationSeconds: 150
+    durationSeconds: 15
     startingSpeed: 4.5
     speedIncreasePerSecond: 0.065
     minSpawnRate: 2
@@ -7753,7 +7753,7 @@ MonoBehaviour:
     jumpForce: 10
     gravity: 14
   - mileName: 'MILE 2: THE JUNGLE'
-    durationSeconds: 150
+    durationSeconds: 15
     startingSpeed: 5.7
     speedIncreasePerSecond: 0.08
     minSpawnRate: 1.3
@@ -7761,13 +7761,16 @@ MonoBehaviour:
     jumpForce: 12
     gravity: 24
   - mileName: 'MILE 3: THE FINAL SPRINT'
-    durationSeconds: 150
+    durationSeconds: 25
     startingSpeed: 6
     speedIncreasePerSecond: 0.1
     minSpawnRate: 0.85
     maxSpawnRate: 1.4
     jumpForce: 12
     gravity: 28
+  mile1EndingSceneName: Mile1_End_Conversation
+  mile2EndingSceneName: Mile2_End_Conversation
+  mile3EndingSceneName: Mile3_End_Conversation
   mileHUD: {fileID: 808728481}
   desertEnvironment: {fileID: 747807136}
   jungleEnvironment: {fileID: 1656437237}
