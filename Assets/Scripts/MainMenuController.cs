@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -10,7 +9,7 @@ public class MainMenuController : MonoBehaviour
     public GameObject tutorialPanel;
 
     [Header("Scene Settings")]
-    public string gameSceneName = "Game";
+    public string gameSceneName = "NewspaperCutscene";
 
     private void Start()
     {

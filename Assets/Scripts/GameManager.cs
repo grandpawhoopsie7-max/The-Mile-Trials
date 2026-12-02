@@ -1,4 +1,3 @@
-
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -113,9 +112,6 @@ public class GameManager : MonoBehaviour
     private bool finishLineSpawned;
     private bool endSequenceStarted;
 
-    // Prevents Mile 1 from starting before the opening cutscenes finish.
-    private bool waitingForOpeningCutscenes;
-
     private GameObject activeFinishLine;
 
     private Coroutine backgroundTransition;
@@ -132,7 +128,7 @@ public class GameManager : MonoBehaviour
         miles[currentMileIndex].durationSeconds - mileElapsed;
 
     public bool IsRunActive =>
-        !runEnded && enabled && !waitingForOpeningCutscenes;
+        !runEnded && enabled;
 
     private void Awake()
     {
@@ -160,28 +156,6 @@ public class GameManager : MonoBehaviour
             mileHUD = FindObjectOfType<MileHUD>();
 
         NewGame();
-
-        // Start the opening cutscenes before Mile 1 begins.
-        waitingForOpeningCutscenes = true;
-
-        if (CutsceneManager.Instance != null)
-        {
-            CutsceneManager.Instance.PlayBeforeMile1(() =>
-            {
-                waitingForOpeningCutscenes = false;
-                UpdateHud();
-            });
-        }
-        else
-        {
-            waitingForOpeningCutscenes = false;
-
-            Debug.LogWarning(
-                "GameManager: No CutsceneManager found. " +
-                "Starting Mile 1 without opening cutscenes.",
-                this
-            );
-        }
     }
 
     public void NewGame()
@@ -196,7 +170,6 @@ public class GameManager : MonoBehaviour
         finishLineSpawned = false;
         endSequenceStarted = false;
         backgroundInitialized = false;
-        waitingForOpeningCutscenes = false;
 
         ClearObstacles();
 
@@ -256,9 +229,6 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        if (waitingForOpeningCutscenes)
-            return;
-
         if (CutsceneManager.Instance != null &&
             CutsceneManager.Instance.IsPlaying)
             return;
@@ -644,7 +614,6 @@ public class GameManager : MonoBehaviour
         finishLineSpawned = false;
         endSequenceStarted = false;
         runEnded = false;
-        waitingForOpeningCutscenes = false;
         mileElapsed = 0f;
 
         ClearObstacles();

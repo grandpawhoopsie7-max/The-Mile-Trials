@@ -7745,13 +7745,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   miles:
   - mileName: 'MILE 1: HEAVY FOG'
-    durationSeconds: 1
-    startingSpeed: 4.3
-    speedIncreasePerSecond: 0.05
+    durationSeconds: 150
+    startingSpeed: 4.5
+    speedIncreasePerSecond: 0.065
     minSpawnRate: 2
     maxSpawnRate: 3
     jumpForce: 10
-    gravity: 12
+    gravity: 14
   - mileName: 'MILE 2: THE JUNGLE'
     durationSeconds: 150
     startingSpeed: 5.7

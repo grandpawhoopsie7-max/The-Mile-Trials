@@ -45,7 +45,7 @@ public class TutorialController : MonoBehaviour
 
         "If Ester runs out of stamina, a Break Free challenge begins.\n\n" +
         "Press SPACE repeatedly to get back up before time runs out.\n\n" +
-        "Failing the challenge ends your run.\n\n" +
+        "Failing the challenge ends your run. You can reset completely by closing and restarting the game.\n\n" +
         "Good luck. Make every mile count!"
     };
 

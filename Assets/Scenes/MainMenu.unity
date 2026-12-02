@@ -8201,7 +8201,7 @@ MonoBehaviour:
   optionsPanel: {fileID: 1786272158}
   creditsPanel: {fileID: 1988811156}
   tutorialPanel: {fileID: 173107652}
-  gameSceneName: Game
+  gameSceneName: NewspaperCutscene
 --- !u!4 &1468933866
 Transform:
   m_ObjectHideFlags: 0

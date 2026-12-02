@@ -28,6 +28,11 @@ public class CutsceneManager : MonoBehaviour
         Instance = this;
     }
 
+    private void OnDisable()
+    {
+        CleanupActiveCutscene(stopDirector: true, invokeCallback: false);
+    }
+
     private void OnDestroy()
     {
         if (Instance == this)
@@ -42,20 +47,21 @@ public class CutsceneManager : MonoBehaviour
         });
     }
 
-    public void PlaySequence(
-        PlayableDirector director,
-        Action onFinished = null)
+    public void PlaySequence(PlayableDirector director, Action onFinished = null)
     {
+        if (isPlaying)
+        {
+            Debug.LogWarning(
+                "CutsceneManager: A cutscene is already playing. " +
+                "The requested cutscene was not started."
+            );
+            return;
+        }
+
         if (director == null)
         {
             Debug.LogWarning("CutsceneManager: No Timeline Director assigned.");
             onFinished?.Invoke();
-            return;
-        }
-
-        if (isPlaying)
-        {
-            Debug.LogWarning("CutsceneManager: A cutscene is already playing.");
             return;
         }
 
@@ -66,10 +72,11 @@ public class CutsceneManager : MonoBehaviour
         previousTimeScale = Time.timeScale;
         Time.timeScale = 0f;
 
-        // Timeline continues while gameplay is paused.
+        // Timeline can continue while gameplay is paused.
         activeDirector.timeUpdateMode = DirectorUpdateMode.UnscaledGameTime;
         activeDirector.stopped += HandleDirectorStopped;
         activeDirector.time = 0;
+
         activeDirector.Play();
     }
 
@@ -78,37 +85,41 @@ public class CutsceneManager : MonoBehaviour
         if (!isPlaying)
             return;
 
-        FinishCutscene();
+        CleanupActiveCutscene(stopDirector: true, invokeCallback: true);
     }
 
     private void HandleDirectorStopped(PlayableDirector director)
     {
-        if (director != activeDirector)
+        if (!isPlaying || director != activeDirector)
             return;
 
-        FinishCutscene();
+        CleanupActiveCutscene(stopDirector: false, invokeCallback: true);
     }
 
-    private void FinishCutscene()
+    private void CleanupActiveCutscene(bool stopDirector, bool invokeCallback)
     {
-        if (!isPlaying)
+        if (!isPlaying && activeDirector == null)
             return;
 
-        PlayableDirector finishedDirector = activeDirector;
+        PlayableDirector directorToStop = activeDirector;
+        Action callback = onCutsceneFinished;
 
-        if (finishedDirector != null)
-        {
-            finishedDirector.stopped -= HandleDirectorStopped;
-            finishedDirector.Stop();
-        }
-
+        // Clear state before Stop(), since Stop can raise the stopped event.
         activeDirector = null;
+        onCutsceneFinished = null;
         isPlaying = false;
+
+        if (directorToStop != null)
+        {
+            directorToStop.stopped -= HandleDirectorStopped;
+
+            if (stopDirector)
+                directorToStop.Stop();
+        }
 
         Time.timeScale = previousTimeScale;
 
-        Action callback = onCutsceneFinished;
-        onCutsceneFinished = null;
-        callback?.Invoke();
+        if (invokeCallback)
+            callback?.Invoke();
     }
 }
