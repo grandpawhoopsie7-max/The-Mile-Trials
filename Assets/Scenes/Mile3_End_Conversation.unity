@@ -714,7 +714,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -528407666, guid: 1ef4f8c576727714cb0d192fca995ee1, type: 3}
+  m_Sprite: {fileID: -511889902, guid: 1919732c115ddc0458c1fd7629568870, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -1305,6 +1305,81 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 499766667}
   m_CullTransparentMesh: 1
+--- !u!1 &573343885
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 573343886}
+  - component: {fileID: 573343888}
+  - component: {fileID: 573343887}
+  m_Layer: 5
+  m_Name: DanielTalkingImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &573343886
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573343885}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1107192605}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -578, y: -118.39}
+  m_SizeDelta: {x: 511.683, y: 842.914}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &573343887
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573343885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 915597561, guid: 1919732c115ddc0458c1fd7629568870, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &573343888
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573343885}
+  m_CullTransparentMesh: 1
 --- !u!1 &658620657
 GameObject:
   m_ObjectHideFlags: 0
@@ -1380,6 +1455,56 @@ RectTransform:
   m_AnchoredPosition: {x: -615.275, y: -145.566}
   m_SizeDelta: {x: 469.873, y: 788.561}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &683061878
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 683061880}
+  - component: {fileID: 683061879}
+  m_Layer: 0
+  m_Name: SceneAudioController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &683061879
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 683061878}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efce77c8f489ac941a7af6d0b766e294, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sceneMusic: {fileID: 0}
+  musicFadeDuration: 2
+  sceneAmbience: {fileID: 0}
+  ambienceFadeDuration: 2
+  stopMusicIfNoneAssigned: 0
+  stopAmbienceIfNoneAssigned: 0
+--- !u!4 &683061880
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 683061878}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 356.5, y: 200.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &874961035
 GameObject:
   m_ObjectHideFlags: 0
@@ -1512,7 +1637,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 915597561, guid: 1919732c115ddc0458c1fd7629568870, type: 3}
+  m_Sprite: {fileID: -511889902, guid: 1919732c115ddc0458c1fd7629568870, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -1702,6 +1827,8 @@ RectTransform:
   - {fileID: 1161125790}
   - {fileID: 371703419}
   - {fileID: 964507749}
+  - {fileID: 2114624744}
+  - {fileID: 573343886}
   - {fileID: 461735895}
   - {fileID: 658620660}
   - {fileID: 874961036}
@@ -1963,66 +2090,89 @@ MonoBehaviour:
   esterTalking: {fileID: 499766667}
   sisterIdle: {fileID: 461735894}
   sisterTalking: {fileID: 658620657}
+  danielIdle: {fileID: 2114624743}
+  danielTalking: {fileID: 573343885}
+  phoneCallPanel: {fileID: 0}
   lines:
-  - speakerName: Homeless Guy?
-    dialogue: "You\u2019re the runner, aren\u2019t you? The one from the broadcast?"
+  - speakerName: (UN) Reporter
+    dialogue: And so, after three miles, Ester's journey comes to an end. In a world
+      filled with uncertainty, she chose to keep moving forward!
     speaker: 0
     showReporter: 1
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
+  - speakerName: (UN) Reporter
+    dialogue: Perhaps her journey has inspired something greater than she ever imagined!
+      Thanks and farewell, Ester!
+    speaker: 0
+    showReporter: 1
+    showEster: 1
+    showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Ester
-    dialogue: Yeah.. call me Ester. What's your name?
+    dialogue: Peace. Phew- I can barely breath. Oh, Hi Daniel!
     speaker: 1
-    showReporter: 1
+    showReporter: 0
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Daniel
-    dialogue: Me? Daniel Zara de Gonzales! Remember well !
-    speaker: 0
-    showReporter: 1
+    dialogue: You came back. After everything... you still came back to help. Thank
+      you, Ester. I won't forget that. *Exits*
+    speaker: 3
+    showReporter: 0
     showEster: 1
     showSister: 0
-  - speakerName: Ester
-    dialogue: I love that! I'm going to call you Daniel though, 'kay? How are ya?
-    speaker: 1
-    showReporter: 1
+    showDaniel: 1
+    usePhoneCallPresentation: 0
+  - speakerName: Belen (Sis)
+    dialogue: You did it, Ester. You kept your promise. Now, please... come home.
+      I've missed you.
+    speaker: 2
+    showReporter: 0
     showEster: 1
-    showSister: 0
-  - speakerName: Daniel
-    dialogue: "I\u2019ve been trying to find somewhere safe, but everywhere\u2019s
-      full. Damn aftershocks took my house."
-    speaker: 0
-    showReporter: 1
+    showSister: 1
+    showDaniel: 0
+    usePhoneCallPresentation: 0
+  - speakerName: Belen (Sis)
+    dialogue: Proud of ya by the way. I even got to interview some people and...
+      *They walk off, out of earshot*
+    speaker: 2
+    showReporter: 0
     showEster: 1
-    showSister: 0
-  - speakerName: Ester
-    dialogue: "I\u2019m sorry, Daniel. I know that doesn\u2019t fix much."
-    speaker: 1
-    showReporter: 1
-    showEster: 1
-    showSister: 0
-  - speakerName: Daniel
-    dialogue: "You\u2019re running all this way to help people like me, right? I
-      prayed for this! Bless you!"
-    speaker: 0
-    showReporter: 1
-    showEster: 1
-    showSister: 0
-  - speakerName: Ester
-    dialogue: Don't sweat it, that's the whole idea. I've gotta get to my starting
-      marks soon to stay on pace now-
-    speaker: 1
-    showReporter: 1
-    showEster: 1
-    showSister: 0
-  - speakerName: Daniel
-    dialogue: I won't be the one to keep you, then. Godspeed.
-    speaker: 0
-    showReporter: 1
-    showEster: 1
-    showSister: 0
+    showSister: 1
+    showDaniel: 0
+    usePhoneCallPresentation: 0
+  playDreamSequence: 0
+  dreamPanel: {fileID: 0}
+  dreamCanvasGroup: {fileID: 0}
+  dreamText: {fileID: 0}
+  solariaFlag: {fileID: 0}
+  particleContainer: {fileID: 0}
+  particlePrefab: {fileID: 0}
+  openingFadeDuration: 1.5
+  openingMessageDuration: 3
+  flagFadeDuration: 2
+  flagDisplayDuration: 2.5
+  wakeTextDuration: 1.1
+  shakeStrength: 18
+  shakeDuration: 0.65
+  particleCount: 25
+  particleSpeed: 12
+  useMile3TitleCard: 0
+  mile3TitleCard: {fileID: 0}
+  mile3TitleCanvasGroup: {fileID: 0}
+  mile3TitleText: {fileID: 0}
+  mile3SubtitleText: {fileID: 0}
+  mile3TimeText: {fileID: 0}
+  titleCardFadeDuration: 1.5
+  titleCardDisplayDuration: 3
   gameplaySceneName: Game
-  nextStartingMile: 2
+  nextStartingMile: 3
   isFinalEnding: 1
   completionPanel: {fileID: 1431646487}
   mainMenuSceneName: MainMenu
@@ -2354,8 +2504,8 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 1
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_wordSpacing: 0
@@ -2670,6 +2820,81 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2067135216}
   m_CullTransparentMesh: 1
+--- !u!1 &2114624743
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2114624744}
+  - component: {fileID: 2114624746}
+  - component: {fileID: 2114624745}
+  m_Layer: 5
+  m_Name: DanielImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &2114624744
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2114624743}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1107192605}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -578, y: -118.39}
+  m_SizeDelta: {x: 511.683, y: 842.914}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2114624745
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2114624743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: -528407666, guid: 1ef4f8c576727714cb0d192fca995ee1, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &2114624746
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2114624743}
+  m_CullTransparentMesh: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -2678,3 +2903,4 @@ SceneRoots:
   - {fileID: 1107192605}
   - {fileID: 1769262761}
   - {fileID: 1173759244}
+  - {fileID: 683061880}

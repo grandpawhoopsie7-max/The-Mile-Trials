@@ -15,22 +15,37 @@ public class OptionsTabController : MonoBehaviour
 
     public void ShowAudioSettings()
     {
-        audioSettingsPanel.SetActive(true);
-        displaySettingsPanel.SetActive(false);
-        gameplaySettingsPanel.SetActive(false);
+        SetPanel(audioSettingsPanel, true);
+        SetPanel(displaySettingsPanel, false);
+        SetPanel(gameplaySettingsPanel, false);
     }
 
     public void ShowDisplaySettings()
     {
-        audioSettingsPanel.SetActive(false);
-        displaySettingsPanel.SetActive(true);
-        gameplaySettingsPanel.SetActive(false);
+        SetPanel(audioSettingsPanel, false);
+        SetPanel(displaySettingsPanel, true);
+        SetPanel(gameplaySettingsPanel, false);
     }
 
     public void ShowGameplaySettings()
     {
-        audioSettingsPanel.SetActive(false);
-        displaySettingsPanel.SetActive(false);
-        gameplaySettingsPanel.SetActive(true);
+        SetPanel(audioSettingsPanel, false);
+        SetPanel(displaySettingsPanel, false);
+        SetPanel(gameplaySettingsPanel, true);
+    }
+
+    private void SetPanel(GameObject panel, bool active)
+    {
+        if (panel != null)
+        {
+            panel.SetActive(active);
+        }
+        else
+        {
+            Debug.LogWarning(
+                "OptionsTabController: One of the settings panels is not assigned.",
+                this
+            );
+        }
     }
 }

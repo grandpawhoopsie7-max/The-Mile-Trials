@@ -982,6 +982,56 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!1 &1132353517
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1132353519}
+  - component: {fileID: 1132353518}
+  m_Layer: 0
+  m_Name: SceneAudioController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1132353518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1132353517}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efce77c8f489ac941a7af6d0b766e294, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sceneMusic: {fileID: 0}
+  musicFadeDuration: 2
+  sceneAmbience: {fileID: 0}
+  ambienceFadeDuration: 2
+  stopMusicIfNoneAssigned: 0
+  stopAmbienceIfNoneAssigned: 0
+--- !u!4 &1132353519
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1132353517}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 356.5, y: 200.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1161125789
 GameObject:
   m_ObjectHideFlags: 0
@@ -1230,8 +1280,11 @@ MonoBehaviour:
   esterTalking: {fileID: 499766667}
   sisterIdle: {fileID: 461735894}
   sisterTalking: {fileID: 658620657}
+  danielIdle: {fileID: 0}
+  danielTalking: {fileID: 0}
+  phoneCallPanel: {fileID: 0}
   lines:
-  - speakerName: UN Reporter
+  - speakerName: (UN) Reporter
     dialogue: "We\u2019re here with Ester, today's main runner. The event is raising
       awareness and support for Solaria, still recovering from devastating earthquakes
       and aftershocks."
@@ -1239,12 +1292,16 @@ MonoBehaviour:
     showReporter: 1
     showEster: 1
     showSister: 0
-  - speakerName: UN Reporter
+    showDaniel: 0
+    usePhoneCallPresentation: 0
+  - speakerName: (UN) Reporter
     dialogue: Ester, what made you decide to do this?
     speaker: 0
     showReporter: 1
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Ester
     dialogue: People are still trying to put their lives back together. I wanted
       to do something that might help.
@@ -1252,73 +1309,97 @@ MonoBehaviour:
     showReporter: 1
     showEster: 1
     showSister: 0
-  - speakerName: UN Reporter
+    showDaniel: 0
+    usePhoneCallPresentation: 0
+  - speakerName: (UN) Reporter
     dialogue: "That\u2019s a powerful reason to run. Are you feeling ready?"
     speaker: 0
     showReporter: 1
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Ester
     dialogue: Ask me again after the first mile. You're never ready!
     speaker: 1
     showReporter: 1
     showEster: 1
     showSister: 0
-  - speakerName: UN Reporter
+    showDaniel: 0
+    usePhoneCallPresentation: 0
+  - speakerName: (UN) Reporter
     dialogue: Fair enough! Any message for the people watching?
     speaker: 0
     showReporter: 1
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Ester
     dialogue: "Don\u2019t forget Solaria. They need more than our attention today. "
     speaker: 1
     showReporter: 1
     showEster: 1
     showSister: 0
-  - speakerName: UN Reporter
+    showDaniel: 0
+    usePhoneCallPresentation: 0
+  - speakerName: (UN) Reporter
     dialogue: "You heard her. We\u2019ll be following Ester as she takes on the trail.
       Good luck!"
     speaker: 0
     showReporter: 1
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Ester
     dialogue: '*He leaves to his van.*'
     speaker: 1
     showReporter: 0
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Ester
     dialogue: What a character... *A figure approaches*
     speaker: 1
     showReporter: 0
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Belen (Sis)
     dialogue: "\u201CAsk me again after the first mile\u201D? Wow. VERY inspiring."
     speaker: 2
     showReporter: 0
     showEster: 1
     showSister: 1
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Ester
     dialogue: Oh, put a cork in it Belen! Can't I be glad you're here for 1 second?
     speaker: 1
     showReporter: 0
     showEster: 1
     showSister: 1
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Belen (Sis)
     dialogue: I'm always impossible to miss. This is all one big track meet to me!
     speaker: 2
     showReporter: 0
     showEster: 1
     showSister: 1
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Ester
     dialogue: Hey. You really think all this is going to help?
     speaker: 1
     showReporter: 0
     showEster: 1
     showSister: 1
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Belen (sis)
     dialogue: I think people need something to believe in. Right now, they have you,
       hope.
@@ -1326,26 +1407,62 @@ MonoBehaviour:
     showReporter: 0
     showEster: 1
     showSister: 1
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Ester
     dialogue: No pressure. I'll try not to let them down
     speaker: 1
     showReporter: 0
     showEster: 1
     showSister: 1
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Belen (Sis)
     dialogue: You? Puh-lease. Just hurry up and meet me across the country.
     speaker: 2
     showReporter: 0
     showEster: 1
     showSister: 1
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Ester
     dialogue: See ya. It's a race then!
     speaker: 1
     showReporter: 0
     showEster: 1
     showSister: 1
+    showDaniel: 0
+    usePhoneCallPresentation: 0
+  playDreamSequence: 0
+  dreamPanel: {fileID: 0}
+  dreamCanvasGroup: {fileID: 0}
+  dreamText: {fileID: 0}
+  solariaFlag: {fileID: 0}
+  particleContainer: {fileID: 0}
+  particlePrefab: {fileID: 0}
+  openingFadeDuration: 1.5
+  openingMessageDuration: 3
+  flagFadeDuration: 2
+  flagDisplayDuration: 2.5
+  wakeTextDuration: 1.1
+  shakeStrength: 18
+  shakeDuration: 0.65
+  particleCount: 25
+  particleSpeed: 12
+  useMile3TitleCard: 0
+  mile3TitleCard: {fileID: 0}
+  mile3TitleCanvasGroup: {fileID: 0}
+  mile3TitleText: {fileID: 0}
+  mile3SubtitleText: {fileID: 0}
+  mile3TimeText: {fileID: 0}
+  titleCardFadeDuration: 1.5
+  titleCardDisplayDuration: 3
   gameplaySceneName: Game
   nextStartingMile: 1
+  isFinalEnding: 0
+  completionPanel: {fileID: 0}
+  mainMenuSceneName: MainMenu
+  creditsSceneName: Credits
 --- !u!4 &1173759244
 Transform:
   m_ObjectHideFlags: 0
@@ -1460,8 +1577,8 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 1
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_wordSpacing: 0
@@ -1650,3 +1767,4 @@ SceneRoots:
   - {fileID: 1107192605}
   - {fileID: 1769262761}
   - {fileID: 1173759244}
+  - {fileID: 1132353519}

@@ -1230,6 +1230,9 @@ MonoBehaviour:
   esterTalking: {fileID: 499766667}
   sisterIdle: {fileID: 461735894}
   sisterTalking: {fileID: 658620657}
+  danielIdle: {fileID: 0}
+  danielTalking: {fileID: 0}
+  phoneCallPanel: {fileID: 0}
   lines:
   - speakerName: Homeless Guy?
     dialogue: "You\u2019re the runner, aren\u2019t you? The one from the broadcast?"
@@ -1237,24 +1240,32 @@ MonoBehaviour:
     showReporter: 1
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Ester
     dialogue: Yeah.. call me Ester. What's your name?
     speaker: 1
     showReporter: 1
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Daniel
     dialogue: Me? Daniel Zara de Gonzales! Remember well !
     speaker: 0
     showReporter: 1
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Ester
     dialogue: I love that! I'm going to call you Daniel though, 'kay? How are ya?
     speaker: 1
     showReporter: 1
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Daniel
     dialogue: "I\u2019ve been trying to find somewhere safe, but everywhere\u2019s
       full. Damn aftershocks took my house."
@@ -1262,12 +1273,16 @@ MonoBehaviour:
     showReporter: 1
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Ester
     dialogue: "I\u2019m sorry, Daniel. I know that doesn\u2019t fix much."
     speaker: 1
     showReporter: 1
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Daniel
     dialogue: "You\u2019re running all this way to help people like me, right? I
       prayed for this! Bless you!"
@@ -1275,6 +1290,8 @@ MonoBehaviour:
     showReporter: 1
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Ester
     dialogue: Don't sweat it, that's the whole idea. I've gotta get to my starting
       marks soon to stay on pace now-
@@ -1282,12 +1299,40 @@ MonoBehaviour:
     showReporter: 1
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
   - speakerName: Daniel
     dialogue: I won't be the one to keep you, then. Godspeed.
     speaker: 0
     showReporter: 1
     showEster: 1
     showSister: 0
+    showDaniel: 0
+    usePhoneCallPresentation: 0
+  playDreamSequence: 0
+  dreamPanel: {fileID: 0}
+  dreamCanvasGroup: {fileID: 0}
+  dreamText: {fileID: 0}
+  solariaFlag: {fileID: 0}
+  particleContainer: {fileID: 0}
+  particlePrefab: {fileID: 0}
+  openingFadeDuration: 1.5
+  openingMessageDuration: 3
+  flagFadeDuration: 2
+  flagDisplayDuration: 2.5
+  wakeTextDuration: 1.1
+  shakeStrength: 18
+  shakeDuration: 0.65
+  particleCount: 25
+  particleSpeed: 12
+  useMile3TitleCard: 0
+  mile3TitleCard: {fileID: 0}
+  mile3TitleCanvasGroup: {fileID: 0}
+  mile3TitleText: {fileID: 0}
+  mile3SubtitleText: {fileID: 0}
+  mile3TimeText: {fileID: 0}
+  titleCardFadeDuration: 1.5
+  titleCardDisplayDuration: 3
   gameplaySceneName: Game
   nextStartingMile: 2
   isFinalEnding: 0
@@ -1408,8 +1453,8 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 1
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_wordSpacing: 0
@@ -1590,6 +1635,56 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1829421461}
   m_CullTransparentMesh: 1
+--- !u!1 &1975841592
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1975841594}
+  - component: {fileID: 1975841593}
+  m_Layer: 0
+  m_Name: SceneAudioController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1975841593
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1975841592}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efce77c8f489ac941a7af6d0b766e294, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sceneMusic: {fileID: 0}
+  musicFadeDuration: 2
+  sceneAmbience: {fileID: 0}
+  ambienceFadeDuration: 2
+  stopMusicIfNoneAssigned: 0
+  stopAmbienceIfNoneAssigned: 0
+--- !u!4 &1975841594
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1975841592}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 356.5, y: 200.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1598,3 +1693,4 @@ SceneRoots:
   - {fileID: 1107192605}
   - {fileID: 1769262761}
   - {fileID: 1173759244}
+  - {fileID: 1975841594}

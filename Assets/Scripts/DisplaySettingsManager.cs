@@ -20,59 +20,76 @@ public class DisplaySettingsManager : MonoBehaviour
 
     private void Start()
     {
-        // Load saved fullscreen preference.
         bool fullscreen = PlayerPrefs.GetInt(FULLSCREEN_KEY, 1) == 1;
 
-        fullscreenToggle.isOn = fullscreen;
+        if (fullscreenToggle != null)
+        {
+            fullscreenToggle.isOn = fullscreen;
+            fullscreenToggle.onValueChanged.AddListener(ApplyFullscreen);
+        }
+        else
+        {
+            Debug.LogWarning("DisplaySettingsManager: Fullscreen Toggle is not assigned.", this);
+        }
+
         ApplyFullscreen(fullscreen);
 
-        fullscreenToggle.onValueChanged.AddListener(ApplyFullscreen);
-
-        // Load available resolutions.
         availableResolutions = Screen.resolutions;
+
+        if (availableResolutions == null || availableResolutions.Length == 0)
+        {
+            Debug.LogWarning("DisplaySettingsManager: No available resolutions were found.", this);
+            return;
+        }
 
         PopulateResolutionDropdown();
 
-        // Connect Apply button.
-        applyDisplayButton.onClick.AddListener(ApplySelectedResolution);
-    }
-
-    public void ResetDisplayToDefaults()
-{
-    // Restore recommended display resolution.
-    Resolution recommended = Screen.currentResolution;
-
-    int recommendedIndex = 0;
-
-    for (int i = 0; i < availableResolutions.Length; i++)
-    {
-        if (availableResolutions[i].width == recommended.width &&
-            availableResolutions[i].height == recommended.height &&
-            GetRefreshRate(availableResolutions[i]) == GetRefreshRate(recommended))
+        if (applyDisplayButton != null)
         {
-            recommendedIndex = i;
-            break;
+            applyDisplayButton.onClick.AddListener(ApplySelectedResolution);
+        }
+        else
+        {
+            Debug.LogWarning("DisplaySettingsManager: Apply Display Button is not assigned.", this);
         }
     }
 
-    // Restore fullscreen.
-    fullscreenToggle.isOn = true;
-    ApplyFullscreen(true);
+    public void ResetDisplayToDefaults()
+    {
+        if (availableResolutions == null || availableResolutions.Length == 0)
+            availableResolutions = Screen.resolutions;
 
-    // Select recommended resolution.
-    resolutionDropdown.value = recommendedIndex;
-    resolutionDropdown.RefreshShownValue();
+        if (fullscreenToggle != null)
+            fullscreenToggle.isOn = true;
 
-    // Apply recommended resolution immediately.
-    ApplySelectedResolution();
-}
+        ApplyFullscreen(true);
+
+        if (resolutionDropdown != null &&
+            availableResolutions != null &&
+            availableResolutions.Length > 0)
+        {
+            resolutionDropdown.value = 0;
+            resolutionDropdown.RefreshShownValue();
+            ApplySelectedResolution();
+        }
+        else
+        {
+            Debug.LogWarning("DisplaySettingsManager: Cannot reset resolution because the dropdown or resolutions are unavailable.", this);
+        }
+    }
+
     private void PopulateResolutionDropdown()
     {
+        if (resolutionDropdown == null)
+        {
+            Debug.LogWarning("DisplaySettingsManager: Resolution Dropdown is not assigned.", this);
+            return;
+        }
+
         resolutionDropdown.ClearOptions();
 
         List<string> options = new List<string>();
 
-        // Sort resolutions from highest to lowest.
         System.Array.Sort(availableResolutions, (a, b) =>
         {
             int widthComparison = b.width.CompareTo(a.width);
@@ -83,14 +100,12 @@ public class DisplaySettingsManager : MonoBehaviour
             return b.height.CompareTo(a.height);
         });
 
-        // Find the monitor's native resolution.
         Resolution nativeResolution = Screen.currentResolution;
 
         int nativeWidth = nativeResolution.width;
         int nativeHeight = nativeResolution.height;
         int nativeRefresh = GetRefreshRate(nativeResolution);
 
-        // Find the native resolution in the available list.
         int recommendedIndex = -1;
 
         for (int i = 0; i < availableResolutions.Length; i++)
@@ -106,7 +121,6 @@ public class DisplaySettingsManager : MonoBehaviour
             }
         }
 
-        // Move recommended resolution to the top.
         if (recommendedIndex > 0)
         {
             Resolution recommended = availableResolutions[recommendedIndex];
@@ -117,12 +131,12 @@ public class DisplaySettingsManager : MonoBehaviour
             availableResolutions[0] = recommended;
         }
 
-        // Create dropdown labels.
         for (int i = 0; i < availableResolutions.Length; i++)
         {
             Resolution r = availableResolutions[i];
 
-            string label = $"{r.width} x {r.height} ({GetRefreshRate(r)} Hz)";
+            string label =
+                $"{r.width} x {r.height} ({GetRefreshRate(r)} Hz)";
 
             if (i == 0)
                 label += " - RECOMMENDED";
@@ -132,7 +146,6 @@ public class DisplaySettingsManager : MonoBehaviour
 
         resolutionDropdown.AddOptions(options);
 
-        // Restore saved resolution if available.
         int savedWidth = PlayerPrefs.GetInt(WIDTH_KEY, nativeWidth);
         int savedHeight = PlayerPrefs.GetInt(HEIGHT_KEY, nativeHeight);
         int savedRefresh = PlayerPrefs.GetInt(REFRESH_KEY, nativeRefresh);
@@ -156,7 +169,6 @@ public class DisplaySettingsManager : MonoBehaviour
         resolutionDropdown.RefreshShownValue();
     }
 
-
     public void ApplyFullscreen(bool isFullscreen)
     {
         Screen.fullScreenMode = isFullscreen
@@ -171,13 +183,24 @@ public class DisplaySettingsManager : MonoBehaviour
 
     public void ApplySelectedResolution()
     {
+        if (resolutionDropdown == null)
+        {
+            Debug.LogWarning("DisplaySettingsManager: Resolution Dropdown is not assigned.", this);
+            return;
+        }
+
+        if (availableResolutions == null || availableResolutions.Length == 0)
+        {
+            Debug.LogWarning("DisplaySettingsManager: No available resolutions to apply.", this);
+            return;
+        }
+
         int index = resolutionDropdown.value;
 
         if (index < 0 || index >= availableResolutions.Length)
             return;
 
         Resolution resolution = availableResolutions[index];
-
         int refreshRate = GetRefreshRate(resolution);
 
         Screen.SetResolution(
@@ -197,16 +220,9 @@ public class DisplaySettingsManager : MonoBehaviour
         );
     }
 
-    private int GetCurrentRefreshRate()
-    {
-        return GetRefreshRate(Screen.currentResolution);
-    }
-
     private int GetRefreshRate(Resolution resolution)
     {
-        return Mathf.RoundToInt(
-            (float)resolution.refreshRateRatio.value
-        );
+        return Mathf.RoundToInt((float)resolution.refreshRateRatio.value);
     }
 
     private void OnDestroy()

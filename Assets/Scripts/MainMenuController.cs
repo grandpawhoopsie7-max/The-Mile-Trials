@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -13,10 +14,9 @@ public class MainMenuController : MonoBehaviour
 
     private void Start()
     {
-        // Make sure all secondary panels are closed.
-        optionsPanel.SetActive(false);
-        creditsPanel.SetActive(false);
-        tutorialPanel.SetActive(false);
+        SetPanel(optionsPanel, false);
+        SetPanel(creditsPanel, false);
+        SetPanel(tutorialPanel, false);
     }
 
     public void StartGame()
@@ -26,36 +26,50 @@ public class MainMenuController : MonoBehaviour
 
     public void OpenOptions()
     {
-        optionsPanel.SetActive(true);
-        creditsPanel.SetActive(false);
-        tutorialPanel.SetActive(false);
+        SetPanel(optionsPanel, true);
+        SetPanel(creditsPanel, false);
+        SetPanel(tutorialPanel, false);
     }
 
     public void OpenCredits()
     {
-        creditsPanel.SetActive(true);
-        optionsPanel.SetActive(false);
-        tutorialPanel.SetActive(false);
+        SetPanel(creditsPanel, true);
+        SetPanel(optionsPanel, false);
+        SetPanel(tutorialPanel, false);
     }
 
     public void OpenTutorial()
     {
-        tutorialPanel.SetActive(true);
-        optionsPanel.SetActive(false);
-        creditsPanel.SetActive(false);
+        SetPanel(tutorialPanel, true);
+        SetPanel(optionsPanel, false);
+        SetPanel(creditsPanel, false);
     }
 
     public void BackToMenu()
     {
-        optionsPanel.SetActive(false);
-        creditsPanel.SetActive(false);
-        tutorialPanel.SetActive(false);
+        SetPanel(optionsPanel, false);
+        SetPanel(creditsPanel, false);
+        SetPanel(tutorialPanel, false);
+    }
+
+    private void SetPanel(GameObject panel, bool active)
+    {
+        if (panel != null)
+        {
+            panel.SetActive(active);
+        }
+        else
+        {
+            Debug.LogWarning(
+                "MainMenuController: A menu panel is not assigned in the Inspector.",
+                this
+            );
+        }
     }
 
     public void ExitGame()
     {
-        Application.Quit();
-
         Debug.Log("Exit button pressed.");
+        Application.Quit();
     }
 }

@@ -441,6 +441,56 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1 &39148558
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 39148560}
+  - component: {fileID: 39148559}
+  m_Layer: 0
+  m_Name: SceneAudioController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &39148559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 39148558}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efce77c8f489ac941a7af6d0b766e294, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sceneMusic: {fileID: 0}
+  musicFadeDuration: 2
+  sceneAmbience: {fileID: 0}
+  ambienceFadeDuration: 2
+  stopMusicIfNoneAssigned: 0
+  stopAmbienceIfNoneAssigned: 0
+--- !u!4 &39148560
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 39148558}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 356.5, y: 200.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &44334760
 GameObject:
   m_ObjectHideFlags: 0
@@ -1461,7 +1511,7 @@ MonoBehaviour:
   cameraShake: {fileID: 519420033}
   aftershockInitialDelay: 1
   warningDelay: 0.8
-  aftershockInterval: 3
+  aftershockInterval: 2.5
   jumpRockVerticalOffset: 0
   slideRockVerticalOffset: 0
   cameraShakeDuration: 0.8
@@ -7745,7 +7795,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   miles:
   - mileName: 'MILE 1: HEAVY FOG'
-    durationSeconds: 15
+    durationSeconds: 150
     startingSpeed: 4.5
     speedIncreasePerSecond: 0.065
     minSpawnRate: 2
@@ -7753,7 +7803,7 @@ MonoBehaviour:
     jumpForce: 10
     gravity: 14
   - mileName: 'MILE 2: THE JUNGLE'
-    durationSeconds: 15
+    durationSeconds: 150
     startingSpeed: 5.7
     speedIncreasePerSecond: 0.08
     minSpawnRate: 1.3
@@ -7761,7 +7811,7 @@ MonoBehaviour:
     jumpForce: 12
     gravity: 24
   - mileName: 'MILE 3: THE FINAL SPRINT'
-    durationSeconds: 25
+    durationSeconds: 150
     startingSpeed: 6
     speedIncreasePerSecond: 0.1
     minSpawnRate: 0.85
@@ -10685,3 +10735,4 @@ SceneRoots:
   - {fileID: 1656437238}
   - {fileID: 747807137}
   - {fileID: 56182338}
+  - {fileID: 39148560}

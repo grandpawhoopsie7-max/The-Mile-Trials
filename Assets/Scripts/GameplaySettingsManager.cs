@@ -15,20 +15,30 @@ public class GameplaySettingsManager : MonoBehaviour
 
     private void Start()
     {
-        // Load saved preferences. All settings default to ON.
         bool environmentalEffects = PlayerPrefs.GetInt(ENVIRONMENT_KEY, 1) == 1;
         bool showTimer = PlayerPrefs.GetInt(TIMER_KEY, 1) == 1;
         bool showQTEInstructions = PlayerPrefs.GetInt(QTE_KEY, 1) == 1;
 
-        // Set initial toggle states before adding listeners.
-        environmentalEffectsToggle.isOn = environmentalEffects;
-        showTimerToggle.isOn = showTimer;
-        qteInstructionsToggle.isOn = showQTEInstructions;
+        if (environmentalEffectsToggle != null)
+        {
+            environmentalEffectsToggle.isOn = environmentalEffects;
+            environmentalEffectsToggle.onValueChanged.AddListener(SetEnvironmentalEffects);
+        }
+        else Debug.LogWarning("GameplaySettingsManager: Environmental Effects Toggle is not assigned.", this);
 
-        // Listen for changes.
-        environmentalEffectsToggle.onValueChanged.AddListener(SetEnvironmentalEffects);
-        showTimerToggle.onValueChanged.AddListener(SetShowTimer);
-        qteInstructionsToggle.onValueChanged.AddListener(SetQTEInstructions);
+        if (showTimerToggle != null)
+        {
+            showTimerToggle.isOn = showTimer;
+            showTimerToggle.onValueChanged.AddListener(SetShowTimer);
+        }
+        else Debug.LogWarning("GameplaySettingsManager: Show Timer Toggle is not assigned.", this);
+
+        if (qteInstructionsToggle != null)
+        {
+            qteInstructionsToggle.isOn = showQTEInstructions;
+            qteInstructionsToggle.onValueChanged.AddListener(SetQTEInstructions);
+        }
+        else Debug.LogWarning("GameplaySettingsManager: QTE Instructions Toggle is not assigned.", this);
     }
 
     public void SetEnvironmentalEffects(bool enabled)
@@ -51,9 +61,14 @@ public class GameplaySettingsManager : MonoBehaviour
 
     public void ResetGameplayToDefaults()
     {
-        environmentalEffectsToggle.isOn = true;
-        showTimerToggle.isOn = true;
-        qteInstructionsToggle.isOn = true;
+        if (environmentalEffectsToggle != null)
+            environmentalEffectsToggle.isOn = true;
+
+        if (showTimerToggle != null)
+            showTimerToggle.isOn = true;
+
+        if (qteInstructionsToggle != null)
+            qteInstructionsToggle.isOn = true;
 
         PlayerPrefs.SetInt(ENVIRONMENT_KEY, 1);
         PlayerPrefs.SetInt(TIMER_KEY, 1);

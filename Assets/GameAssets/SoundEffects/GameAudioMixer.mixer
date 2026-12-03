@@ -1,5 +1,19 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!244 &-7817892787172472081
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 696ef372fe9621a4fb3019906b9af94f
+  m_EffectName: Attenuation
+  m_MixLevel: ae4d779fbf30ede4c8e2e86b787092bf
+  m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
 --- !u!244 &-7152140369763542515
 AudioMixerEffectController:
   m_ObjectHideFlags: 3
@@ -52,6 +66,25 @@ AudioMixerGroupController:
   m_Mute: 0
   m_Solo: 0
   m_BypassEffects: 0
+--- !u!243 &-987342278769450513
+AudioMixerGroupController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Ambience
+  m_AudioMixer: {fileID: 24100000}
+  m_GroupID: 1da4cefdacd4cbb42af932ac8aa0cdb1
+  m_Children: []
+  m_Volume: 4246829a8a5dbc24b8d23059b4ba9d2d
+  m_Pitch: 523ba4aea36386740b2bce8628f6c21e
+  m_Send: 00000000000000000000000000000000
+  m_Effects:
+  - {fileID: -7817892787172472081}
+  m_UserColorIndex: 0
+  m_Mute: 0
+  m_Solo: 0
+  m_BypassEffects: 0
 --- !u!241 &24100000
 AudioMixerController:
   m_ObjectHideFlags: 0
@@ -68,6 +101,8 @@ AudioMixerController:
   m_EnableSuspend: 1
   m_UpdateMode: 0
   m_ExposedParameters:
+  - guid: 4246829a8a5dbc24b8d23059b4ba9d2d
+    name: MyExposedParam
   - guid: b4ef8108772e5a34f872c4ff275ce86e
     name: MasterVolume
   - guid: 0d0ba03469d2ca74f8b5efa3c613167c
@@ -79,6 +114,7 @@ AudioMixerController:
     - 5d65ffc2f8a962d4cbb893a0b3c352a9
     - 8203b78aa7c462a4e82502f15d960482
     - b4ee53c01ff641e4ba2dec6cf2877766
+    - 1da4cefdacd4cbb42af932ac8aa0cdb1
     name: View
   m_CurrentViewIndex: 0
   m_TargetSnapshot: {fileID: 24500006}
@@ -94,6 +130,7 @@ AudioMixerGroupController:
   m_Children:
   - {fileID: -2487553482660402064}
   - {fileID: -4854858734688651561}
+  - {fileID: -987342278769450513}
   m_Volume: b4ef8108772e5a34f872c4ff275ce86e
   m_Pitch: be0913c5cba46d344905ffae5b11fa4d
   m_Send: 00000000000000000000000000000000

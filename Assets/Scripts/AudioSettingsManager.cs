@@ -19,22 +19,31 @@ public class AudioSettingsManager : MonoBehaviour
 
     private void Start()
     {
-        // Load previously saved settings.
         float master = PlayerPrefs.GetFloat(MASTER_KEY, 1f);
         float music = PlayerPrefs.GetFloat(MUSIC_KEY, 1f);
         float sfx = PlayerPrefs.GetFloat(SFX_KEY, 1f);
 
-        // Initialize sliders.
-        masterVolumeSlider.value = master;
-        musicVolumeSlider.value = music;
-        sfxVolumeSlider.value = sfx;
+        if (masterVolumeSlider != null)
+        {
+            masterVolumeSlider.value = master;
+            masterVolumeSlider.onValueChanged.AddListener(SetMasterVolume);
+        }
+        else Debug.LogWarning("AudioSettingsManager: Master Volume Slider is not assigned.", this);
 
-        // Connect slider events.
-        masterVolumeSlider.onValueChanged.AddListener(SetMasterVolume);
-        musicVolumeSlider.onValueChanged.AddListener(SetMusicVolume);
-        sfxVolumeSlider.onValueChanged.AddListener(SetSFXVolume);
+        if (musicVolumeSlider != null)
+        {
+            musicVolumeSlider.value = music;
+            musicVolumeSlider.onValueChanged.AddListener(SetMusicVolume);
+        }
+        else Debug.LogWarning("AudioSettingsManager: Music Volume Slider is not assigned.", this);
 
-        // Apply saved settings.
+        if (sfxVolumeSlider != null)
+        {
+            sfxVolumeSlider.value = sfx;
+            sfxVolumeSlider.onValueChanged.AddListener(SetSFXVolume);
+        }
+        else Debug.LogWarning("AudioSettingsManager: SFX Volume Slider is not assigned.", this);
+
         SetMasterVolume(master);
         SetMusicVolume(music);
         SetSFXVolume(sfx);
@@ -60,32 +69,67 @@ public class AudioSettingsManager : MonoBehaviour
 
     private void SetMixerVolume(string parameter, float value)
     {
+        if (audioMixer == null)
+        {
+            Debug.LogWarning("AudioSettingsManager: Audio Mixer is not assigned.", this);
+            return;
+        }
+
         float decibels = value <= 0.0001f
             ? -80f
             : Mathf.Log10(value) * 20f;
 
-        audioMixer.SetFloat(parameter, decibels);
+        if (!audioMixer.SetFloat(parameter, decibels))
+        {
+            Debug.LogWarning(
+                "AudioSettingsManager: Could not set mixer parameter '" +
+                parameter + "'. Make sure it is exposed in the Audio Mixer.",
+                this
+            );
+        }
     }
 
     public void ResetToDefaults()
     {
-        // Reset audio settings.
-        masterVolumeSlider.value = 1f;
-        musicVolumeSlider.value = 1f;
-        sfxVolumeSlider.value = 1f;
+        if (masterVolumeSlider != null)
+            masterVolumeSlider.value = 1f;
 
-        // Reset display settings.
-        FindFirstObjectByType<DisplaySettingsManager>()
-            ?.ResetDisplayToDefaults();
+        if (musicVolumeSlider != null)
+            musicVolumeSlider.value = 1f;
 
-        FindFirstObjectByType<GameplaySettingsManager>()
-    ?.ResetGameplayToDefaults();
+        if (sfxVolumeSlider != null)
+            sfxVolumeSlider.value = 1f;
+
+        SetMasterVolume(1f);
+        SetMusicVolume(1f);
+        SetSFXVolume(1f);
+
+        DisplaySettingsManager display =
+            FindFirstObjectByType<DisplaySettingsManager>();
+
+        if (display != null)
+            display.ResetDisplayToDefaults();
+
+        GameplaySettingsManager gameplay =
+            FindFirstObjectByType<GameplaySettingsManager>();
+
+        if (gameplay != null)
+            gameplay.ResetGameplayToDefaults();
 
         PlayerPrefs.Save();
     }
 
     private void OnDestroy()
     {
+        if (masterVolumeSlider != null)
+            masterVolumeSlider.onValueChanged.RemoveListener(SetMasterVolume);
+
+        if (musicVolumeSlider != null)
+            musicVolumeSlider.onValueChanged.RemoveListener(SetMusicVolume);
+
+        if (sfxVolumeSlider != null)
+            sfxVolumeSlider.onValueChanged.RemoveListener(SetSFXVolume);
+
         PlayerPrefs.Save();
     }
 }
