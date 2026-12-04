@@ -1,3 +1,5 @@
+
+using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -9,14 +11,8 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
-    // Mile to start when the Game scene is loaded next.
-    // Defaults to Mile 1 for a normal new game.
     private static int pendingStartingMile = 1;
 
-    /// <summary>
-    /// Sets which mile should begin the next time the Game scene loads.
-    /// Mile numbers are 1-based: 1, 2, or 3.
-    /// </summary>
     public static void SetStartingMileForNextLoad(int mileNumber)
     {
         pendingStartingMile = Mathf.Clamp(mileNumber, 1, 3);
@@ -103,6 +99,13 @@ public class GameManager : MonoBehaviour
     [Min(0.1f)]
     [SerializeField] private float backgroundTransitionDuration = 2f;
 
+    [Header("Mile Ambience")]
+    [SerializeField] private AudioClip desertAmbience;
+    [SerializeField] private AudioClip jungleAmbience;
+
+    [Min(0f)]
+    [SerializeField] private float ambienceFadeDuration = 2f;
+
     [Header("Finish Line")]
     [SerializeField] private GameObject finishLinePrefab;
     [SerializeField] private Transform finishLineSpawnPoint;
@@ -112,6 +115,15 @@ public class GameManager : MonoBehaviour
 
     [Min(0f)]
     [SerializeField] private float lossAnimationDuration = 1f;
+
+    [Header("Audio - Optional Local Overrides")]
+    [SerializeField] private AudioClip mileStartSound;
+    [SerializeField] private AudioClip finishLineSpawnSound;
+    [SerializeField] private AudioClip finishLineCrossedSound;
+    [SerializeField] private AudioClip mileTransitionSound;
+    [SerializeField] private AudioClip runOverSound;
+    [SerializeField] private AudioClip runCompleteSound;
+    [SerializeField] private AudioClip retrySound;
 
     [Header("Existing UI")]
     [SerializeField] private TextMeshProUGUI scoreText;
@@ -130,6 +142,7 @@ public class GameManager : MonoBehaviour
     private bool backgroundInitialized;
     private bool finishLineSpawned;
     private bool endSequenceStarted;
+    private bool sceneTransitionStarted;
 
     private GameObject activeFinishLine;
 
@@ -166,6 +179,57 @@ public class GameManager : MonoBehaviour
             Instance = null;
     }
 
+    // Local clip takes priority; otherwise use the AudioManager's
+    // matching centralized sound where one exists.
+    private void PlaySound(AudioClip clip, Action<AudioManager> fallback = null)
+    {
+        AudioManager audioManager = AudioManager.Instance;
+
+        if (clip != null)
+        {
+            if (audioManager != null)
+                audioManager.PlaySFX(clip);
+
+            return;
+        }
+
+        if (audioManager != null)
+            fallback?.Invoke(audioManager);
+    }
+
+    private void PlayTransitionSoundThenLoad(
+        AudioClip localClip,
+        string sceneName)
+    {
+        AudioManager audioManager = AudioManager.Instance;
+
+        if (localClip != null && audioManager != null)
+        {
+            audioManager.PlaySFXAndThen(
+                localClip,
+                () => SceneManager.LoadScene(sceneName)
+            );
+            return;
+        }
+
+        if (localClip != null)
+        {
+            SceneManager.LoadScene(sceneName);
+            return;
+        }
+
+        if (audioManager != null)
+            audioManager.PlaySceneTransition();
+
+        StartCoroutine(LoadSceneAfterShortDelay(sceneName));
+    }
+
+    private IEnumerator LoadSceneAfterShortDelay(string sceneName)
+    {
+        yield return new WaitForSecondsRealtime(0.35f);
+        SceneManager.LoadScene(sceneName);
+    }
+
     private void Start()
     {
         player = FindObjectOfType<Player>();
@@ -188,14 +252,13 @@ public class GameManager : MonoBehaviour
 
         finishLineSpawned = false;
         endSequenceStarted = false;
+        sceneTransitionStarted = false;
         backgroundInitialized = false;
 
         ClearObstacles();
 
         score = 0f;
 
-        // Use the mile requested by the previous scene.
-        // Reset the handoff so a normal new game starts at Mile 1.
         currentMileIndex = Mathf.Clamp(
             pendingStartingMile,
             1,
@@ -308,6 +371,9 @@ public class GameManager : MonoBehaviour
             finishLineSpawnPoint.position,
             finishLineSpawnPoint.rotation
         );
+
+        if (activeFinishLine != null)
+            PlaySound(finishLineSpawnSound);
     }
 
     public void FinishLineCrossed()
@@ -316,6 +382,11 @@ public class GameManager : MonoBehaviour
             return;
 
         endSequenceStarted = true;
+
+        PlaySound(
+            finishLineCrossedSound,
+            audioManager => audioManager.PlayMileClear()
+        );
 
         finishLineSequence =
             StartCoroutine(FinishLineSequence());
@@ -326,14 +397,19 @@ public class GameManager : MonoBehaviour
         if (player != null)
             player.PlayCelebration();
 
-        yield return new WaitForSeconds(celebrationDuration);
+        float waitDuration = Mathf.Max(
+            celebrationDuration,
+            finishLineCrossedSound != null
+                ? finishLineCrossedSound.length
+                : 0f
+        );
+
+        yield return new WaitForSecondsRealtime(waitDuration);
 
         if (activeFinishLine != null)
             Destroy(activeFinishLine);
 
         activeFinishLine = null;
-        finishLineSpawned = false;
-        endSequenceStarted = false;
         finishLineSequence = null;
 
         LoadEndingSceneForCurrentMile();
@@ -341,6 +417,9 @@ public class GameManager : MonoBehaviour
 
     private void LoadEndingSceneForCurrentMile()
     {
+        if (sceneTransitionStarted)
+            return;
+
         string endingSceneName;
 
         switch (CurrentMile)
@@ -378,21 +457,40 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        SceneManager.LoadScene(endingSceneName);
+        sceneTransitionStarted = true;
+
+        PlayTransitionSoundThenLoad(
+            mileTransitionSound,
+            endingSceneName
+        );
     }
 
-    private void ApplyCurrentMile()
+    private void ApplyCurrentMile(bool isRetry = false)
     {
         MileSettings mile = miles[currentMileIndex];
 
         gameSpeed = mile.startingSpeed;
+
+        if (isRetry)
+        {
+            PlaySound(
+                retrySound,
+                audioManager => audioManager.PlayRestartConfirm()
+            );
+        }
+        else
+        {
+            PlaySound(
+                mileStartSound,
+                audioManager => audioManager.PlayMileStart()
+            );
+        }
 
         if (player != null)
         {
             player.jumpForce = mile.jumpForce;
             player.gravity = mile.gravity;
 
-            // Capacity is 1 in Mile 1, 2 in Mile 2, and 3 in Mile 3.
             player.SetEmergencyChargeCapacity(CurrentMile);
         }
 
@@ -405,6 +503,45 @@ public class GameManager : MonoBehaviour
         }
 
         ApplyBackgroundForCurrentMile();
+        ApplyAmbienceForCurrentMile();
+    }
+
+    // Mile 1 and Mile 3 use desert ambience.
+    // Mile 2 uses jungle ambience.
+    private void ApplyAmbienceForCurrentMile()
+    {
+        AudioManager audioManager = AudioManager.Instance;
+
+        if (audioManager == null)
+        {
+            Debug.LogWarning(
+                "GameManager: Cannot change ambience because AudioManager was not found.",
+                this
+            );
+            return;
+        }
+
+        AudioClip targetAmbience =
+            CurrentMile == 2 ? jungleAmbience : desertAmbience;
+
+        if (targetAmbience != null)
+        {
+            audioManager.PlayAmbience(
+                targetAmbience,
+                ambienceFadeDuration,
+                true
+            );
+        }
+        else
+        {
+            Debug.LogWarning(
+                "GameManager: No ambience clip assigned for Mile " +
+                CurrentMile,
+                this
+            );
+
+            audioManager.StopAmbience(ambienceFadeDuration);
+        }
     }
 
     private void ApplyBackgroundForCurrentMile()
@@ -572,20 +709,14 @@ public class GameManager : MonoBehaviour
     private void ClearObstacles()
     {
         foreach (Obstacle obstacle in FindObjectsOfType<Obstacle>())
-        {
             Destroy(obstacle.gameObject);
-        }
 
         foreach (EmergencyRecoveryPickup pickup in
             FindObjectsOfType<EmergencyRecoveryPickup>())
-        {
             Destroy(pickup.gameObject);
-        }
 
         foreach (WaterBottle bottle in FindObjectsOfType<WaterBottle>())
-        {
             Destroy(bottle.gameObject);
-        }
     }
 
     public void GameOver()
@@ -595,6 +726,7 @@ public class GameManager : MonoBehaviour
 
         runEnded = true;
         gameSpeed = 0f;
+        PlaySound(runOverSound);
 
         if (endRunSequence != null)
             StopCoroutine(endRunSequence);
@@ -610,6 +742,11 @@ public class GameManager : MonoBehaviour
 
         runEnded = true;
         gameSpeed = 0f;
+
+        PlaySound(
+            runCompleteSound,
+            audioManager => audioManager.PlayVictory()
+        );
 
         if (endRunSequence != null)
             StopCoroutine(endRunSequence);
@@ -684,6 +821,7 @@ public class GameManager : MonoBehaviour
 
         finishLineSpawned = false;
         endSequenceStarted = false;
+        sceneTransitionStarted = false;
         runEnded = false;
         mileElapsed = 0f;
 
@@ -708,7 +846,7 @@ public class GameManager : MonoBehaviour
         if (retryButton != null)
             retryButton.gameObject.SetActive(false);
 
-        ApplyCurrentMile();
+        ApplyCurrentMile(true);
         UpdateHud();
     }
 }

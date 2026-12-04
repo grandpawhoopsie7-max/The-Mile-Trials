@@ -1,3 +1,5 @@
+
+using System;
 using UnityEngine;
 using TMPro;
 
@@ -47,6 +49,23 @@ public class Player : MonoBehaviour
     private bool animationLocked;
     private bool isCelebrating;
     private string currentAnimationState;
+
+    [Header("Audio - Optional Local Overrides")]
+    public AudioClip jumpSound;
+    public AudioClip slideSound;
+    public AudioClip landingSound;
+    public AudioClip runningFootstepSound;
+    public AudioClip waterBottlePickupSound;
+    public AudioClip emergencyRechargeSound;
+    public AudioClip emergencyActivationSound;
+    public AudioClip emergencySuccessSound;
+    public AudioClip tripSound;
+
+    [Tooltip("Time between individual running footstep sounds.")]
+    [Min(0.1f)]
+    public float runningFootstepInterval = 0.42f;
+
+    private float runningFootstepTimer;
 
     [Header("Break Free QTE")]
     public BreakFreeQTE breakFreeQTE;
@@ -108,6 +127,8 @@ public class Player : MonoBehaviour
         isCelebrating = false;
         currentAnimationState = "";
 
+        runningFootstepTimer = 0f;
+
         SetSliding(false);
         slideTimer = 0f;
         slideCooldownTimer = 0f;
@@ -121,11 +142,31 @@ public class Player : MonoBehaviour
         SetSliding(false);
         slideTimer = 0f;
         slideCooldownTimer = 0f;
+        runningFootstepTimer = 0f;
+
+        StopRunningLoop();
 
         if (emergencyPromptPanel != null)
             emergencyPromptPanel.SetActive(false);
         else if (emergencyPromptText != null)
             emergencyPromptText.gameObject.SetActive(false);
+    }
+
+    // Local clip override first; otherwise use the centralized AudioManager.
+    private void PlaySound(AudioClip clip, Action<AudioManager> fallback = null)
+    {
+        AudioManager audioManager = AudioManager.Instance;
+
+        if (clip != null)
+        {
+            if (audioManager != null)
+                audioManager.PlaySFX(clip);
+
+            return;
+        }
+
+        if (audioManager != null)
+            fallback?.Invoke(audioManager);
     }
 
     // Called when starting a completely new run.
@@ -141,6 +182,10 @@ public class Player : MonoBehaviour
         animationLocked = false;
         isCelebrating = false;
         currentAnimationState = "";
+
+        runningFootstepTimer = 0f;
+
+        StopRunningLoop();
 
         SetSliding(false);
         slideTimer = 0f;
@@ -164,6 +209,7 @@ public class Player : MonoBehaviour
     public void ResetStaminaForNewMile()
     {
         currentStamina = maxStamina;
+        runningFootstepTimer = 0f;
 
         if (GameManager.Instance != null)
         {
@@ -198,12 +244,17 @@ public class Player : MonoBehaviour
         if (manager == null || !manager.IsRunActive ||
             isTripping || emergencyQTEActive)
         {
+            runningFootstepTimer = 0f;
+            StopRunningLoop();
             return;
         }
 
         // During the finish-line celebration, ignore input but keep gravity active.
         if (animationLocked)
         {
+            runningFootstepTimer = 0f;
+            StopRunningLoop();
+
             if (isCelebrating)
             {
                 direction += gravity * Time.deltaTime * Vector3.down;
@@ -213,7 +264,6 @@ public class Player : MonoBehaviour
             return;
         }
 
-        // Count down the cooldown between slides.
         if (slideCooldownTimer > 0f)
         {
             slideCooldownTimer = Mathf.Max(
@@ -250,7 +300,6 @@ public class Player : MonoBehaviour
         {
             direction = Vector3.down;
 
-            // Continue the current slide until its timer expires.
             if (isSliding)
             {
                 slideTimer -= Time.deltaTime;
@@ -267,6 +316,14 @@ public class Player : MonoBehaviour
                 if (slidePressed && slideCooldownTimer <= 0f)
                 {
                     SetSliding(true);
+
+                    StopRunningLoop();
+
+                    PlaySound(
+                        slideSound,
+                        audioManager => audioManager.PlaySlide()
+                    );
+
                     slideTimer = slideDuration;
                 }
             }
@@ -280,22 +337,78 @@ public class Player : MonoBehaviour
                 currentStamina >= jumpStaminaCost)
             {
                 currentStamina -= jumpStaminaCost;
+
+                StopRunningLoop();
+
                 direction = Vector3.up * jumpForce;
+
+                PlaySound(
+                    jumpSound,
+                    audioManager => audioManager.PlayJump()
+                );
             }
         }
         else
         {
-            // A slide ends if Ester leaves the ground.
             if (isSliding)
                 EndSlide();
+
+            StopRunningLoop();
         }
+
+        bool wasGrounded = character.isGrounded;
 
         character.Move(direction * Time.deltaTime);
 
+        if (!wasGrounded && character.isGrounded)
+        {
+            PlaySound(
+                landingSound,
+                audioManager => audioManager.PlayLanding()
+            );
+
+            runningFootstepTimer = 0f;
+        }
+
         UpdateMovementAnimation();
+        UpdateRunningFootsteps();
 
         manager.UpdateStaminaHud(currentStamina, maxStamina);
         UpdateEmergencyPrompt();
+    }
+
+    private void UpdateRunningFootsteps()
+    {
+        if (!character.isGrounded ||
+            isSliding ||
+            animationLocked)
+        {
+            runningFootstepTimer = 0f;
+            StopRunningLoop();
+            return;
+        }
+
+        // If a local footstep clip exists, use timed individual footsteps.
+        if (runningFootstepSound != null)
+        {
+            StopRunningLoop();
+
+            runningFootstepTimer += Time.deltaTime;
+
+            if (runningFootstepTimer >= runningFootstepInterval)
+            {
+                PlaySound(runningFootstepSound);
+                runningFootstepTimer = 0f;
+            }
+        }
+        else
+        {
+            // Otherwise use AudioManager's centralized running loop.
+            runningFootstepTimer = 0f;
+
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.StartRunningLoop();
+        }
     }
 
     private void UpdateMovementAnimation()
@@ -339,6 +452,9 @@ public class Player : MonoBehaviour
         SetSliding(false);
         slideTimer = 0f;
         slideCooldownTimer = 0f;
+        runningFootstepTimer = 0f;
+
+        StopRunningLoop();
 
         animationLocked = true;
         isCelebrating = true;
@@ -348,16 +464,29 @@ public class Player : MonoBehaviour
 
     public void PlayLoss()
     {
+        StopRunningLoop();
+
         animationLocked = true;
         isCelebrating = false;
+        runningFootstepTimer = 0f;
+
         PlayAnimation("Ester_Loss");
     }
 
     public void ResetAnimationForRun()
     {
+        StopRunningLoop();
+
         animationLocked = false;
         isCelebrating = false;
         currentAnimationState = "";
+        runningFootstepTimer = 0f;
+    }
+
+    private void StopRunningLoop()
+    {
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.StopRunningLoop();
     }
 
     private void EndSlide()
@@ -401,9 +530,17 @@ public class Player : MonoBehaviour
         SetSliding(false);
         slideTimer = 0f;
         slideCooldownTimer = 0f;
+        runningFootstepTimer = 0f;
+
+        StopRunningLoop();
 
         isTripping = true;
         direction = Vector3.zero;
+
+        PlaySound(
+            tripSound,
+            audioManager => audioManager.PlayTrip()
+        );
 
         UpdateEmergencyPrompt();
 
@@ -429,10 +566,18 @@ public class Player : MonoBehaviour
         SetSliding(false);
         slideTimer = 0f;
         slideCooldownTimer = 0f;
+        runningFootstepTimer = 0f;
+
+        StopRunningLoop();
 
         emergencyCharges--;
         emergencyQTEActive = true;
         direction = Vector3.zero;
+
+        PlaySound(
+            emergencyActivationSound,
+            audioManager => audioManager.PlayRecovery()
+        );
 
         UpdateEmergencyPrompt();
         UpdateEmergencyChargeMarker();
@@ -446,6 +591,11 @@ public class Player : MonoBehaviour
 
         if (succeeded)
         {
+            PlaySound(
+                emergencySuccessSound,
+                audioManager => audioManager.PlayRecoverySuccess()
+            );
+
             RecoverFromTrip(emergencyStaminaRestore);
         }
         else
@@ -461,6 +611,11 @@ public class Player : MonoBehaviour
             return;
 
         emergencyCharges++;
+
+        PlaySound(
+            emergencyRechargeSound,
+            audioManager => audioManager.PlayRecoveryRecharge()
+        );
 
         UpdateEmergencyPrompt();
         UpdateEmergencyChargeMarker();
@@ -526,6 +681,11 @@ public class Player : MonoBehaviour
                 currentStamina + waterBottleRestore
             );
 
+            PlaySound(
+                waterBottlePickupSound,
+                audioManager => audioManager.PlayBottlePickup()
+            );
+
             Destroy(other.gameObject);
 
             if (GameManager.Instance != null)
@@ -552,6 +712,8 @@ public class Player : MonoBehaviour
 
         if (other.CompareTag("Obstacle"))
         {
+            StopRunningLoop();
+
             if (GameManager.Instance != null)
                 GameManager.Instance.GameOver();
         }
@@ -572,12 +734,15 @@ public class Player : MonoBehaviour
                 emergencyCharges + "/" + emergencyChargeCapacity;
         }
     }
+
     // Called when retrying the current mile.
     // Starts with full stamina, the mile's charge capacity, and exactly 1 charge.
     public void ResetForMileRetry(int chargeCapacity)
     {
         if (breakFreeQTE != null)
             breakFreeQTE.CancelAndReset();
+
+        StopRunningLoop();
 
         currentStamina = maxStamina;
         emergencyChargeCapacity = Mathf.Max(1, chargeCapacity);
@@ -591,11 +756,12 @@ public class Player : MonoBehaviour
         isCelebrating = false;
         currentAnimationState = "";
 
+        runningFootstepTimer = 0f;
+
         SetSliding(false);
         slideTimer = 0f;
         slideCooldownTimer = 0f;
 
-        // Reset the CharacterController's internal movement state.
         if (character != null)
         {
             character.enabled = false;

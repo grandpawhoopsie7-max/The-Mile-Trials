@@ -388,10 +388,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efce77c8f489ac941a7af6d0b766e294, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sceneMusic: {fileID: 0}
+  sceneMusic: {fileID: 8300000, guid: 52f6e9dec3b05984b9396691be52c8d5, type: 3}
   musicFadeDuration: 2
   sceneAmbience: {fileID: 0}
   ambienceFadeDuration: 2
+  ambienceManagedElsewhere: 0
   stopMusicIfNoneAssigned: 0
   stopAmbienceIfNoneAssigned: 0
 --- !u!4 &695724428

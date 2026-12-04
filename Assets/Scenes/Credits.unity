@@ -151,10 +151,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efce77c8f489ac941a7af6d0b766e294, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sceneMusic: {fileID: 0}
+  sceneMusic: {fileID: 8300000, guid: 4c65917d32e68cc40b4b5d28c7db9d5e, type: 3}
   musicFadeDuration: 2
   sceneAmbience: {fileID: 0}
   ambienceFadeDuration: 2
+  ambienceManagedElsewhere: 0
   stopMusicIfNoneAssigned: 0
   stopAmbienceIfNoneAssigned: 0
 --- !u!4 &47345728
@@ -750,6 +751,11 @@ MonoBehaviour:
   completionPanel: {fileID: 0}
   mainMenuSceneName: MainMenu
   creditsSceneName: Credits
+  dialogueAdvanceSound: {fileID: 0}
+  conversationEndSound: {fileID: 0}
+  mile3TitleCardSound: {fileID: 0}
+  finalCompletionSound: {fileID: 0}
+  menuButtonSound: {fileID: 0}
 --- !u!4 &397417000
 Transform:
   m_ObjectHideFlags: 0
@@ -1984,6 +1990,9 @@ MonoBehaviour:
   creditsPanel: {fileID: 0}
   tutorialPanel: {fileID: 0}
   gameSceneName: NewspaperCutscene
+  buttonSound: {fileID: 0}
+  startGameSound: {fileID: 0}
+  exitSound: {fileID: 0}
 --- !u!4 &1468933866
 Transform:
   m_ObjectHideFlags: 0

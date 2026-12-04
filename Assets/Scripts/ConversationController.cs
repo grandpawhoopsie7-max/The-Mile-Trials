@@ -14,7 +14,7 @@ public class ConversationController : MonoBehaviour
         Reporter,
         Ester,
         Sister,
-        Daniel // ADDED
+        Daniel
     }
 
     [Serializable]
@@ -31,7 +31,7 @@ public class ConversationController : MonoBehaviour
         public bool showReporter;
         public bool showEster = true;
         public bool showSister;
-        public bool showDaniel; // ADDED
+        public bool showDaniel;
 
         [Header("Phone Call")]
         public bool usePhoneCallPresentation;
@@ -55,7 +55,7 @@ public class ConversationController : MonoBehaviour
     public GameObject sisterIdle;
     public GameObject sisterTalking;
 
-    [Header("Daniel sprites")] // ADDED
+    [Header("Daniel sprites")]
     public GameObject danielIdle;
     public GameObject danielTalking;
 
@@ -112,10 +112,27 @@ public class ConversationController : MonoBehaviour
     [SerializeField] private string mainMenuSceneName = "MainMenu";
     [SerializeField] private string creditsSceneName = "Credits";
 
+    [Header("Audio - Optional Local Overrides")]
+    [Tooltip("If assigned, overrides AudioManager dialogue advance sound.")]
+    [SerializeField] private AudioClip dialogueAdvanceSound;
+
+    [Tooltip("If assigned, overrides AudioManager scene transition sound.")]
+    [SerializeField] private AudioClip conversationEndSound;
+
+    [Tooltip("If assigned, overrides AudioManager dramatic reveal sound.")]
+    [SerializeField] private AudioClip mile3TitleCardSound;
+
+    [Tooltip("If assigned, overrides AudioManager victory sound.")]
+    [SerializeField] private AudioClip finalCompletionSound;
+
+    [Tooltip("If assigned, overrides AudioManager menu click sound.")]
+    [SerializeField] private AudioClip menuButtonSound;
+
     private int currentLine = 0;
     private bool conversationEnded = false;
     private bool conversationStarted = false;
     private bool dreamIsPlaying = false;
+    private bool sceneTransitionStarted = false;
 
     private RectTransform dreamRect;
     private Vector2 originalDreamPosition;
@@ -148,6 +165,10 @@ public class ConversationController : MonoBehaviour
 
         if (playDreamSequence)
         {
+            PlayAudioManagerSound(
+                audio => audio.PlayDramaticReveal()
+            );
+
             StartCoroutine(PlayDreamSequence());
         }
         else
@@ -506,6 +527,17 @@ public class ConversationController : MonoBehaviour
 
     private IEnumerator ShowMile3TitleCard()
     {
+        if (mile3TitleCardSound != null)
+        {
+            PlaySound(mile3TitleCardSound);
+        }
+        else
+        {
+            PlayAudioManagerSound(
+                audio => audio.PlayDramaticReveal()
+            );
+        }
+
         if (mile3TitleCard == null ||
             mile3TitleCanvasGroup == null)
         {
@@ -560,14 +592,24 @@ public class ConversationController : MonoBehaviour
 
     private void AdvanceLine()
     {
-        currentLine++;
-
-        if (currentLine >= lines.Count)
+        if (currentLine >= lines.Count - 1)
         {
             EndConversation();
             return;
         }
 
+        if (dialogueAdvanceSound != null)
+        {
+            PlaySound(dialogueAdvanceSound);
+        }
+        else
+        {
+            PlayAudioManagerSound(
+                audio => audio.PlayDialogueText()
+            );
+        }
+
+        currentLine++;
         ShowLine();
     }
 
@@ -619,7 +661,6 @@ public class ConversationController : MonoBehaviour
             line.speaker == Character.Sister
         );
 
-        // ADDED: Daniel display
         SetCharacter(
             danielIdle,
             danielTalking,
@@ -646,8 +687,6 @@ public class ConversationController : MonoBehaviour
         SetCharacter(reporterIdle, reporterTalking, false, false);
         SetCharacter(esterIdle, esterTalking, false, false);
         SetCharacter(sisterIdle, sisterTalking, false, false);
-
-        // ADDED: Hide Daniel too
         SetCharacter(danielIdle, danielTalking, false, false);
     }
 
@@ -674,41 +713,87 @@ public class ConversationController : MonoBehaviour
 
         if (isFinalEnding)
         {
-            if (completionPanel != null)
-            {
-                completionPanel.SetActive(true);
-            }
-            else
-            {
-                Debug.LogError(
-                    "Final ending is enabled, but Completion Panel " +
-                    "is not assigned.",
-                    this
-                );
-            }
+            PlaySFXAndThen(
+                finalCompletionSound,
+                audio => audio.PlayVictory(),
+                ShowCompletionPanel
+            );
 
             return;
         }
 
+        PlaySFXAndThen(
+            conversationEndSound,
+            audio => audio.PlaySceneTransition(),
+            ContinueAfterConversation
+        );
+    }
+
+    private void ContinueAfterConversation()
+    {
+        if (isFinalEnding || sceneTransitionStarted)
+            return;
+
         if (useMile3TitleCard)
-        {
             StartCoroutine(ShowMile3TitleCard());
+        else
+            LoadGameplayScene();
+    }
+
+    private void ShowCompletionPanel()
+    {
+        if (completionPanel != null)
+        {
+            completionPanel.SetActive(true);
         }
         else
         {
-            LoadGameplayScene();
+            Debug.LogError(
+                "Final ending is enabled, but Completion Panel " +
+                "is not assigned.",
+                this
+            );
         }
+    }
+
+    private void PlaySFXAndThen(
+        AudioClip clip,
+        Action<AudioManager> fallbackSound,
+        Action callback)
+    {
+        AudioManager audio = AudioManager.Instance;
+
+        if (clip != null && audio != null)
+        {
+            audio.PlaySFXAndThen(clip, callback);
+            return;
+        }
+
+        if (audio != null)
+            fallbackSound?.Invoke(audio);
+
+        callback?.Invoke();
     }
 
     private void LoadGameplayScene()
     {
+        if (sceneTransitionStarted)
+            return;
+
         if (string.IsNullOrWhiteSpace(gameplaySceneName))
         {
             Debug.LogError(
-                "ConversationController: Gameplay scene name is empty."
+                "ConversationController: Gameplay scene name is empty.",
+                this
             );
             return;
         }
+
+        sceneTransitionStarted = true;
+
+        PlayAudioManagerSound(
+            audio => audio.PlaySceneTransition()
+        );
 
         GameManager.SetStartingMileForNextLoad(nextStartingMile);
         SceneManager.LoadScene(gameplaySceneName);
@@ -718,28 +803,84 @@ public class ConversationController : MonoBehaviour
 
     public void ReturnToMainMenu()
     {
-        LoadSceneIfNameIsValid(mainMenuSceneName, "Main Menu");
-    }
+        if (sceneTransitionStarted)
+            return;
 
-    public void OpenCredits()
-    {
-        LoadSceneIfNameIsValid(creditsSceneName, "Credits");
-    }
-
-    private void LoadSceneIfNameIsValid(
-        string sceneName,
-        string buttonLabel)
-    {
-        if (string.IsNullOrWhiteSpace(sceneName))
+        if (string.IsNullOrWhiteSpace(mainMenuSceneName))
         {
             Debug.LogError(
-                "ConversationController: " + buttonLabel +
-                " scene name is empty."
+                "ConversationController: Main Menu scene name is empty.",
+                this
             );
             return;
         }
 
-        SceneManager.LoadScene(sceneName);
+        sceneTransitionStarted = true;
+
+        PlaySFXAndThen(
+            menuButtonSound,
+            audio => audio.PlayMenuClick(),
+            () => SceneManager.LoadScene(mainMenuSceneName)
+        );
+    }
+
+    public void OpenCredits()
+    {
+        if (sceneTransitionStarted)
+            return;
+
+        if (string.IsNullOrWhiteSpace(creditsSceneName))
+        {
+            Debug.LogError(
+                "ConversationController: Credits scene name is empty.",
+                this
+            );
+            return;
+        }
+
+        sceneTransitionStarted = true;
+
+        PlaySFXAndThen(
+            menuButtonSound,
+            audio => audio.PlayMenuClick(),
+            () => SceneManager.LoadScene(creditsSceneName)
+        );
+    }
+
+    // ---------------- NEWSPAPER AUDIO HOOKS ----------------
+
+    // Connect these to newspaper animation/UI events if applicable.
+    public void PlayNewspaperAppearSfx()
+    {
+        PlayAudioManagerSound(
+            audio => audio.PlayNewspaperAppear()
+        );
+    }
+
+    public void PlayNewspaperPageFlipSfx()
+    {
+        PlayAudioManagerSound(
+            audio => audio.PlayNewspaperPageFlip()
+        );
+    }
+
+    // ---------------- AUDIO HELPERS ----------------
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (clip == null)
+            return;
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(clip);
+    }
+
+    private void PlayAudioManagerSound(Action<AudioManager> soundAction)
+    {
+        if (AudioManager.Instance == null)
+            return;
+
+        soundAction?.Invoke(AudioManager.Instance);
     }
 
     private void OnDestroy()

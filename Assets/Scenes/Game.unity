@@ -184,6 +184,16 @@ MonoBehaviour:
   waterBottleRestore: 25
   animatorOverride: {fileID: 0}
   lowStaminaAnimationThreshold: 0.25
+  jumpSound: {fileID: 0}
+  slideSound: {fileID: 0}
+  landingSound: {fileID: 0}
+  runningFootstepSound: {fileID: 0}
+  waterBottlePickupSound: {fileID: 0}
+  emergencyRechargeSound: {fileID: 0}
+  emergencyActivationSound: {fileID: 0}
+  emergencySuccessSound: {fileID: 0}
+  tripSound: {fileID: 0}
+  runningFootstepInterval: 0.42
   breakFreeQTE: {fileID: 145053612}
   emergencyActivationThreshold: 0.25
   emergencyStaminaRestore: 35
@@ -470,10 +480,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efce77c8f489ac941a7af6d0b766e294, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sceneMusic: {fileID: 0}
+  sceneMusic: {fileID: 8300000, guid: 32b33578bf962a94b94d0cb17cc7d3ad, type: 3}
   musicFadeDuration: 2
   sceneAmbience: {fileID: 0}
   ambienceFadeDuration: 2
+  ambienceManagedElsewhere: 1
   stopMusicIfNoneAssigned: 0
   stopAmbienceIfNoneAssigned: 0
 --- !u!4 &39148560
@@ -1516,6 +1527,10 @@ MonoBehaviour:
   slideRockVerticalOffset: 0
   cameraShakeDuration: 0.8
   cameraShakeMagnitude: 0.16
+  parrotFlockSpawnSound: {fileID: 0}
+  aftershockWarningSound: {fileID: 0}
+  aftershockRockSpawnSound: {fileID: 0}
+  emergencyPickupSpawnSound: {fileID: 0}
   emergencyRecoveryPrefab: {fileID: 4389722410507632240, guid: 99d533bc584fb7e408cbfefa720ddc7d, type: 3}
   emergencyRecoverySpawnChance: 0.04
   emergencyRecoveryMinVerticalOffset: 0
@@ -7825,10 +7840,20 @@ MonoBehaviour:
   desertEnvironment: {fileID: 747807136}
   jungleEnvironment: {fileID: 1656437237}
   backgroundTransitionDuration: 2
+  desertAmbience: {fileID: 8300000, guid: 2e2be6c10df25214783e43044168f9d6, type: 3}
+  jungleAmbience: {fileID: 8300000, guid: cdab7a3c7db8a88409b98bd655120afd, type: 3}
+  ambienceFadeDuration: 2
   finishLinePrefab: {fileID: 6411925898393299556, guid: 294b3c3f892262e4b8839cd2724658c7, type: 3}
   finishLineSpawnPoint: {fileID: 56182338}
   celebrationDuration: 1
   lossAnimationDuration: 1
+  mileStartSound: {fileID: 0}
+  finishLineSpawnSound: {fileID: 0}
+  finishLineCrossedSound: {fileID: 0}
+  mileTransitionSound: {fileID: 0}
+  runOverSound: {fileID: 0}
+  runCompleteSound: {fileID: 0}
+  retrySound: {fileID: 0}
   scoreText: {fileID: 550957954}
   hiscoreText: {fileID: 151625051}
   gameOverText: {fileID: 1081033933}
@@ -7862,6 +7887,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   pausePanel: {fileID: 1310990537}
   mainMenuSceneName: MainMenu
+  pauseSound: {fileID: 0}
+  resumeSound: {fileID: 0}
+  restartSound: {fileID: 0}
+  mainMenuSound: {fileID: 0}
 --- !u!1 &1511412911
 GameObject:
   m_ObjectHideFlags: 0

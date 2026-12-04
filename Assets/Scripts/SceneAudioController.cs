@@ -11,6 +11,9 @@ public class SceneAudioController : MonoBehaviour
     [SerializeField] private AudioClip sceneAmbience;
     [SerializeField] private float ambienceFadeDuration = 2f;
 
+    [Tooltip("Enable this when another script, such as GameManager, controls ambience dynamically.")]
+    [SerializeField] private bool ambienceManagedElsewhere;
+
     [Header("Missing Track Behavior")]
     [SerializeField] private bool stopMusicIfNoneAssigned;
     [SerializeField] private bool stopAmbienceIfNoneAssigned;
@@ -33,6 +36,10 @@ public class SceneAudioController : MonoBehaviour
         {
             audio.StopMusic(musicFadeDuration);
         }
+
+        // Skip scene-level ambience when another script controls it.
+        if (ambienceManagedElsewhere)
+            return;
 
         if (sceneAmbience != null)
         {

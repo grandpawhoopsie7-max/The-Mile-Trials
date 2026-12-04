@@ -1,6 +1,7 @@
-using System;
+
 using UnityEngine;
 using UnityEngine.Playables;
+using System;
 
 public class CutsceneManager : MonoBehaviour
 {
@@ -9,6 +10,11 @@ public class CutsceneManager : MonoBehaviour
     [Header("Cutscene Directors")]
     [SerializeField] private PlayableDirector beforeMile1Newspaper;
     [SerializeField] private PlayableDirector beforeMile1Conversation;
+
+    [Header("Audio - Optional Local Overrides")]
+    [SerializeField] private AudioClip cutsceneStartSound;
+    [SerializeField] private AudioClip cutsceneEndSound;
+    [SerializeField] private AudioClip cutsceneSkipSound;
 
     private PlayableDirector activeDirector;
     private Action onCutsceneFinished;
@@ -30,7 +36,7 @@ public class CutsceneManager : MonoBehaviour
 
     private void OnDisable()
     {
-        CleanupActiveCutscene(stopDirector: true, invokeCallback: false);
+        CleanupActiveCutscene(true, false);
     }
 
     private void OnDestroy()
@@ -47,20 +53,24 @@ public class CutsceneManager : MonoBehaviour
         });
     }
 
-    public void PlaySequence(PlayableDirector director, Action onFinished = null)
+    public void PlaySequence(
+        PlayableDirector director,
+        Action onFinished = null)
     {
         if (isPlaying)
         {
             Debug.LogWarning(
-                "CutsceneManager: A cutscene is already playing. " +
-                "The requested cutscene was not started."
+                "CutsceneManager: A cutscene is already playing."
             );
             return;
         }
 
         if (director == null)
         {
-            Debug.LogWarning("CutsceneManager: No Timeline Director assigned.");
+            Debug.LogWarning(
+                "CutsceneManager: No Timeline Director assigned."
+            );
+
             onFinished?.Invoke();
             return;
         }
@@ -72,10 +82,16 @@ public class CutsceneManager : MonoBehaviour
         previousTimeScale = Time.timeScale;
         Time.timeScale = 0f;
 
-        // Timeline can continue while gameplay is paused.
-        activeDirector.timeUpdateMode = DirectorUpdateMode.UnscaledGameTime;
+        activeDirector.timeUpdateMode =
+            DirectorUpdateMode.UnscaledGameTime;
+
         activeDirector.stopped += HandleDirectorStopped;
         activeDirector.time = 0;
+
+        PlaySound(
+            cutsceneStartSound,
+            audioManager => audioManager.PlayNewspaperAppear()
+        );
 
         activeDirector.Play();
     }
@@ -85,7 +101,12 @@ public class CutsceneManager : MonoBehaviour
         if (!isPlaying)
             return;
 
-        CleanupActiveCutscene(stopDirector: true, invokeCallback: true);
+        PlaySound(
+            cutsceneSkipSound,
+            audioManager => audioManager.PlaySceneTransition()
+        );
+
+        CleanupActiveCutscene(true, true);
     }
 
     private void HandleDirectorStopped(PlayableDirector director)
@@ -93,10 +114,17 @@ public class CutsceneManager : MonoBehaviour
         if (!isPlaying || director != activeDirector)
             return;
 
-        CleanupActiveCutscene(stopDirector: false, invokeCallback: true);
+        PlaySound(
+            cutsceneEndSound,
+            audioManager => audioManager.PlaySceneTransition()
+        );
+
+        CleanupActiveCutscene(false, true);
     }
 
-    private void CleanupActiveCutscene(bool stopDirector, bool invokeCallback)
+    private void CleanupActiveCutscene(
+        bool stopDirector,
+        bool invokeCallback)
     {
         if (!isPlaying && activeDirector == null)
             return;
@@ -104,7 +132,6 @@ public class CutsceneManager : MonoBehaviour
         PlayableDirector directorToStop = activeDirector;
         Action callback = onCutsceneFinished;
 
-        // Clear state before Stop(), since Stop can raise the stopped event.
         activeDirector = null;
         onCutsceneFinished = null;
         isPlaying = false;
@@ -121,5 +148,25 @@ public class CutsceneManager : MonoBehaviour
 
         if (invokeCallback)
             callback?.Invoke();
+    }
+
+    // Local clip override first; otherwise centralized AudioManager.
+    private void PlaySound(
+        AudioClip clip,
+        Action<AudioManager> fallback = null,
+        float volume = 1f)
+    {
+        AudioManager audioManager = AudioManager.Instance;
+
+        if (clip != null)
+        {
+            if (audioManager != null)
+                audioManager.PlaySFX(clip, volume);
+
+            return;
+        }
+
+        if (audioManager != null)
+            fallback?.Invoke(audioManager);
     }
 }
