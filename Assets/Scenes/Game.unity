@@ -1516,13 +1516,13 @@ MonoBehaviour:
   - {fileID: 8103703889571936629, guid: d644655e88cbd22488bcab79ada4ab02, type: 3}
   - {fileID: 8757273495316288334, guid: 865d486bf7b4f53448401b27d5fcd17e, type: 3}
   parrotFlockPrefab: {fileID: 7157943844053664260, guid: 3814f17bb9cde7948a8f9c66fac5aab7, type: 3}
-  parrotFlockSpawnChance: 0.1
+  parrotFlockSpawnChance: 0.2
   jumpRockPrefab: {fileID: 5942545601014758941, guid: 73f88db3bf1000540a753ff9953faa5f, type: 3}
   slideRockPrefab: {fileID: 7198948558014467002, guid: dbd48591457da634a8d467aa356be927, type: 3}
   cameraShake: {fileID: 519420033}
-  aftershockInitialDelay: 1
-  warningDelay: 0.8
-  aftershockInterval: 2.5
+  aftershockInitialDelay: 0.8
+  warningDelay: 0.65
+  aftershockInterval: 2
   jumpRockVerticalOffset: 0
   slideRockVerticalOffset: 0
   cameraShakeDuration: 0.8
@@ -1532,15 +1532,15 @@ MonoBehaviour:
   aftershockRockSpawnSound: {fileID: 0}
   emergencyPickupSpawnSound: {fileID: 0}
   emergencyRecoveryPrefab: {fileID: 4389722410507632240, guid: 99d533bc584fb7e408cbfefa720ddc7d, type: 3}
-  emergencyRecoverySpawnChance: 0.04
+  emergencyRecoverySpawnChance: 0.03
   emergencyRecoveryMinVerticalOffset: 0
   emergencyRecoveryMaxVerticalOffset: 2
   minSpawnRate: 1
   maxSpawnRate: 1.5
-  minimumBottleSpacing: 8
-  mile1BottleInterval: 15
-  mile2BottleInterval: 20
-  mile3BottleInterval: 25
+  minimumBottleSpacing: 10
+  mile1BottleInterval: 17
+  mile2BottleInterval: 22
+  mile3BottleInterval: 27
   minimumHazardSpacing: 2.5
 --- !u!1 &225414015
 GameObject:
@@ -5165,7 +5165,6 @@ GameObject:
   - component: {fileID: 1012993907}
   - component: {fileID: 1012993906}
   - component: {fileID: 1012993905}
-  - component: {fileID: 1012993904}
   - component: {fileID: 1012993903}
   m_Layer: 5
   m_Name: SandstormVignette
@@ -5205,24 +5204,6 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
---- !u!114 &1012993904
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1012993901}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ae1e6771283e8fd45a4e0465633a96c5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  textureWidth: 512
-  textureHeight: 288
-  focusX: 0.15669994
-  focusY: 0.35
-  clearRadius: 0.48
-  fullOpacityRadius: 0.95
 --- !u!114 &1012993905
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5254,7 +5235,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6415094, g: 0.42013097, b: 0.23300104, a: 0.98039216}
+  m_Color: {r: 0.6415094, g: 0.42013097, b: 0.23300104, a: 0.9843137}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -7811,24 +7792,24 @@ MonoBehaviour:
   miles:
   - mileName: 'MILE 1: HEAVY FOG'
     durationSeconds: 150
-    startingSpeed: 4.5
-    speedIncreasePerSecond: 0.065
+    startingSpeed: 5
+    speedIncreasePerSecond: 0.07
     minSpawnRate: 2
     maxSpawnRate: 3
     jumpForce: 10
     gravity: 14
   - mileName: 'MILE 2: THE JUNGLE'
     durationSeconds: 150
-    startingSpeed: 5.7
-    speedIncreasePerSecond: 0.08
+    startingSpeed: 6
+    speedIncreasePerSecond: 0.09
     minSpawnRate: 1.3
     maxSpawnRate: 2
     jumpForce: 12
     gravity: 24
   - mileName: 'MILE 3: THE FINAL SPRINT'
     durationSeconds: 150
-    startingSpeed: 6
-    speedIncreasePerSecond: 0.1
+    startingSpeed: 6.5
+    speedIncreasePerSecond: 0.11
     minSpawnRate: 0.85
     maxSpawnRate: 1.4
     jumpForce: 12
